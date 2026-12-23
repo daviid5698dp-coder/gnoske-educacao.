@@ -1,0 +1,8 @@
+name = "gnoske-educacao"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gnoske-db"
+database_id = "27d37b12-d738-4fac-be7a-8c5f582f57c3"
