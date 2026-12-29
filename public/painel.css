@@ -102,3 +102,4 @@ td select{min-height:38px;padding:6px 10px;font-size:14px}
 .dd-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px 0 8px;padding:14px;border-top:1px solid var(--bd);color:var(--mu);font-size:13px}
 .dd-mark{width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--goldd);display:grid;place-items:center;font:700 11px 'Space Grotesk',sans-serif;color:var(--lab)}
 .stars-in{display:flex;gap:6px}.stars-in button{border:0;background:none;cursor:pointer;padding:4px;color:#C3CDDA}.stars-in button[aria-pressed=true]{color:#DDBF78}.stars-in svg{width:28px;height:28px}
+[hidden]{display:none!important}

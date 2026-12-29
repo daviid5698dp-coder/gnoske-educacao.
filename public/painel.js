@@ -48,7 +48,7 @@ async function load() {
     leads: (d.leads || []).map((l) => ({ id: l.id, name: l.name, wa: l.wa, email: l.email, study: l.study, from: l.source, at: l.created_at })),
     feedback: (d.feedback || []).map((f) => ({ ...f, wall: !!f.wall })),
     settings: { ...(d.settings || {}), maintenance: d.settings?.maintenance === '1' },
-    bot: d.bot || { ready: false },
+    bot: d.bot || { ready: false }, mail: d.mail || { ready: false, error: '' }, enrolled: !!d.enrolled, buyUrl: d.buyUrl || '',
   };
 }
 
@@ -183,7 +183,7 @@ const A = {
   mais() { return ph(EB, 'Todas as seções', '') + `<div class="tiles">${MENUS.admin.map(([k, t, ic]) => `<a href="#${k}"><span class="ic">${I(ic)}</span>${t}</a>`).join('')}</div>`; },
   inscritos() {
     const q = UI.q.toLowerCase(), L = S.leads.filter((l) => !q || [l.name, l.wa, l.email, l.study].join(' ').toLowerCase().includes(q));
-    return ph(EB, 'Inscritos', `Quem pediu o PDF grátis ou entrou pelo robô do WhatsApp. ${S.leads.length} contato${S.leads.length === 1 ? '' : 's'} no total.`, `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/api/leads.csv" download>Baixar planilha</a><button class="btn ghost" id="copy-leads">Copiar lista</button></div>`) +
+    return ph(EB, 'Inscritos', `Quem fez a inscrição grátis, a inscrição no curso ou falou com o robô do WhatsApp. ${S.leads.length} contato${S.leads.length === 1 ? '' : 's'} no total.`, `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/api/leads.csv" download>Baixar planilha</a><button class="btn ghost" id="copy-leads">Copiar lista</button></div>`) +
       `<div class="card" style="margin-bottom:12px"><label for="lq" style="margin-top:0">Buscar</label><input id="lq" value="${esc(UI.q)}" placeholder="Nome, telefone, e-mail ou o que estuda"></div>
  <div class="card"><table class="stack"><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Estuda</th><th>Veio de</th><th>Data</th><th></th></tr></thead><tbody>${L.map((l) => `<tr><td data-l="Nome"><b>${esc(l.name)}</b></td><td data-l="WhatsApp">${esc(fone(l.wa))}</td><td data-l="E-mail">${esc(l.email) || '—'}</td><td data-l="Estuda">${esc(l.study) || '—'}</td><td data-l="Veio de"><span class="chip ${l.from === 'Site' ? '' : 'ok'}">${esc(l.from)}</span></td><td data-l="Data">${fmt(l.at)}</td><td style="white-space:nowrap"><a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(waLink(l.wa))}">Chamar</a> <button class="btn sm danger" data-dlead="${l.id}">Apagar</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Nenhum contato ainda.</td></tr>'}</tbody></table>
  <p class="hint">"Baixar planilha" baixa um arquivo que abre no Excel e no Google Planilhas. "Copiar lista" copia para colar direto numa planilha.</p></div>`;
@@ -192,12 +192,13 @@ const A = {
     const s = S.settings, B = UI.bot || (UI.bot = { step: 0, msgs: [['bot', 'Oi! Aqui é a Gnoske Educação. Quer receber o PDF grátis com os erros que podem estar travando o seu estudo? Responda SIM para começar.']], data: {} });
     return ph(EB, 'Robô do WhatsApp', 'Ele conversa com quem chama no WhatsApp, pega os dados, salva em Inscritos e manda o PDF e o link do grupo.') +
       `<div class="grid g2"><div class="card"><h2>Situação</h2>
- <div class="row"><span class="ic">${I(S.bot.ready ? 'check' : 'gear')}</span><div class="grow"><div class="t">${S.bot.ready ? 'Robô ligado ao WhatsApp' : 'Robô ainda não ligado'}</div><div class="d">${S.bot.ready ? 'As conversas chegam sozinhas e os contatos vão para Inscritos.' : 'Falta ligar o número do WhatsApp da API oficial da Meta. O passo a passo está no guia da plataforma.'}</div></div></div>
+ <div class="row"><span class="ic">${I(S.bot.ready ? 'check' : 'gear')}</span><div class="grow"><div class="t">${S.bot.ready ? 'Robô ligado ao WhatsApp' : 'Robô ainda não ligado'}</div><div class="d">${S.bot.ready ? 'As conversas chegam sozinhas e os contatos vão para Inscritos.' : 'Enquanto isso, quem se inscreve no site toca num botão que abre o seu WhatsApp com a mensagem pronta e o nome da pessoa. Para o robô responder sozinho, falta ligar a API oficial da Meta.'}</div></div></div>
  <h2 style="margin-top:14px">Como a conversa funciona</h2>
  <div class="row"><span class="ic">1</span><div class="grow">A pessoa manda "SIM" ou "PDF" para o número do robô.</div></div>
  <div class="row"><span class="ic">2</span><div class="grow">O robô pergunta o nome, o que a pessoa estuda e o e-mail (opcional).</div></div>
  <div class="row"><span class="ic">3</span><div class="grow">Os dados vão sozinhos para <a href="#inscritos">Inscritos</a>, com a data e a origem.</div></div>
- <div class="row"><span class="ic">4</span><div class="grow">O robô manda o PDF e o link de convite do grupo.</div></div>
+ <div class="row"><span class="ic">4</span><div class="grow">O robô manda a aula grátis, o PDF e o link do grupo.</div></div>
+ <div class="row"><span class="ic">5</span><div class="grow">Quem já se inscreveu no site é chamado pelo nome e recebe tudo sem responder de novo.</div></div>
  <p class="hint">${s.group ? 'Link do grupo configurado.' : 'Falta o link de convite do grupo: coloque em <a href="#site">Site e ajustes</a>.'} ${s.pdfId ? 'PDF configurado.' : 'Falta o PDF grátis: envie em Site e ajustes.'}</p></div>
  <div class="card"><div class="wahead"><span class="av">G</span><div><b>Gnoske Educação</b><div style="font-size:12px;opacity:.85">Teste da conversa: nada é salvo aqui</div></div></div>
  <div class="phone" id="chat" aria-live="polite">${B.msgs.map(([w, t]) => `<div class="msg ${w}">${esc(t)}</div>`).join('')}</div>
@@ -218,7 +219,7 @@ const A = {
   <h2 style="margin-top:20px">Preço e compra</h2>
   <label for="s-pr">Preço (vazio = "o valor é passado no WhatsApp")</label><input id="s-pr" maxlength="60" value="${esc(s.price)}" placeholder="Ex.: R$ 000 no Pix">
   <label for="s-pn">Detalhe do preço (opcional)</label><input id="s-pn" maxlength="160" value="${esc(s.priceNote)}" placeholder="Ex.: ou parcelado no cartão">
-  <label for="s-bu">Link de pagamento (Asaas, Mercado Pago, Kiwify...)</label><input id="s-bu" maxlength="300" value="${esc(s.buyUrl)}" placeholder="https://"><div class="hint">Com o link, aparece o botão "Quero entrar agora". Depois do pagamento, libere a pessoa em Pessoas.</div>
+  <label for="s-bu">Link de pagamento (Asaas, Mercado Pago, Kiwify...)</label><input id="s-bu" maxlength="300" value="${esc(s.buyUrl)}" placeholder="https://"><div class="hint">Com o link, ele aparece no fim da inscrição completa. Depois do pagamento, libere a pessoa em Pessoas.</div>
   <h2 style="margin-top:20px">Contato e redes</h2>
   <label for="s-wa">WhatsApp (com DDI e DDD, só números)</label><input id="s-wa" inputmode="numeric" value="${esc(s.whatsapp)}"><div class="err" id="s-wae"></div>
   <label for="s-wm">Mensagem pronta do WhatsApp</label><textarea id="s-wm" rows="2" maxlength="300">${esc(s.waMsg)}</textarea>
@@ -227,10 +228,17 @@ const A = {
   <label for="s-yt">YouTube (link do canal)</label><input id="s-yt" value="${esc(s.youtube)}" placeholder="https://youtube.com/@...">
   <label for="s-em">E-mail de contato (opcional)</label><input id="s-em" type="email" maxlength="190" value="${esc(s.contactEmail)}">
   <label for="s-ow">Responsável: nome, CPF ou CNPJ e endereço</label><input id="s-ow" maxlength="260" value="${esc(s.owner)}"><div class="hint">É público: aparece no rodapé, nos Termos e na Privacidade. Site que vende precisa mostrar esses dados (Decreto 7.962/2013).</div>
-  <h2 style="margin-top:20px">PDF grátis e grupo</h2>
+  <h2 style="margin-top:20px">Aula grátis, PDF e grupo</h2>
+  <label for="s-ft">Título da aula grátis</label><input id="s-ft" maxlength="120" value="${esc(s.freeTitle)}" placeholder="Ex.: Por que você esquece o que estuda">
+  <label for="s-fv">Link do vídeo da aula grátis</label><input id="s-fv" maxlength="1500" value="${esc(s.freeVideo)}" placeholder="https://youtu.be/..."><div class="hint">YouTube, Vimeo, Panda Video ou Bunny. Aparece no site logo depois da inscrição grátis.</div>
+  <label for="s-lm">Mensagem que a pessoa manda no WhatsApp depois de se inscrever</label><textarea id="s-lm" rows="2" maxlength="300" placeholder="Oi, Sammy! Eu sou {nome} e acabei de fazer a inscrição grátis no site da Gnoske.">${esc(s.waLeadMsg)}</textarea><div class="hint">Escreva {nome} onde deve entrar o nome da pessoa. Vazio usa a mensagem acima.</div>
   <label for="s-gr">Link de convite do grupo do WhatsApp</label><input id="s-gr" value="${esc(s.group)}" placeholder="https://chat.whatsapp.com/..."><div class="err" id="s-gre"></div>
   <label for="s-pdf">PDF grátis (até 1,9 MB)</label><input id="s-pdf" type="file" accept="application/pdf"><div class="hint">Arquivo atual: ${s.pdfId ? `<a href="/api/files/${esc(s.pdfId)}" target="_blank" rel="noopener">${esc(s.pdfName || 'PDF')}</a>` : 'nenhum'}</div></div>
-  <div class="card"><h2>Funcionamento</h2>
+  <div class="card"><h2>Avisos de inscrição por e-mail</h2>
+  <label for="s-ne">E-mail do professor que recebe as inscrições</label><input id="s-ne" type="email" maxlength="190" value="${esc(s.notifyEmail)}">
+  <div class="hint">${!S.mail.ready ? 'Falta ligar o serviço de e-mail (chave RESEND_API_KEY no Cloudflare). Enquanto isso, os dados ficam guardados em <a href="#inscritos">Inscritos</a>.' : S.mail.error ? 'O último envio falhou: ' + esc(S.mail.error) : 'Serviço de e-mail ligado. Cada inscrição completa chega neste endereço.'}</div>
+  ${S.mail.ready && s.notifyEmail ? '<button type="button" class="btn sm ghost" id="mail-test" style="margin:10px 0 0">Enviar e-mail de teste</button>' : ''}
+  <h2 style="margin-top:20px">Funcionamento</h2>
   <div class="row"><div class="grow"><div class="t">Site em manutenção</div><div class="d">Visitantes veem um aviso; quem entra pelos painéis continua usando.</div></div><button type="button" class="sw" role="switch" id="s-mt" aria-checked="${s.maintenance}" aria-label="Site em manutenção"></button></div>
   <label for="s-su">Quem cria conta de aluno</label><select id="s-su"><option value="pagos" ${s.signup !== 'todos' ? 'selected' : ''}>Qualquer pessoa cria, e você libera quem pagou</option><option value="todos" ${s.signup === 'todos' ? 'selected' : ''}>Qualquer pessoa cria e já entra (aula aberta)</option></select>
   <h2 style="margin-top:20px">Teste do botão</h2><p class="hint" style="margin-top:0">Abre o WhatsApp com a mensagem pronta:</p><a class="btn gold" id="s-try" target="_blank" rel="noopener" href="#">Testar o botão do WhatsApp</a>
@@ -263,6 +271,7 @@ function botReply(txt) {
   else if (B.step === 2) { B.data.study = t; say('Anotado. Qual é o seu e-mail? Se preferir não dizer, responda PULAR.'); B.step = 3; }
   else if (B.step === 3) { if (!/^pular$/i.test(t) && !/.+@.+\..+/.test(t)) return say('Esse e-mail parece incompleto. Escreva de novo ou responda PULAR.');
     say(s.pdfId ? 'Prontinho! Aqui está o seu PDF. (no WhatsApp de verdade, o arquivo vai junto)' : 'Prontinho! O PDF chega aqui assim que estiver pronto.');
+    if (s.freeVideo) say('Esta é a sua aula grátis: ' + s.freeVideo);
     say(s.group ? `E este é o link para entrar no grupo da LOGOS: ${s.group}` : 'O link do grupo da LOGOS chega aqui assim que estiver pronto.'); B.step = 4; }
 }
 function liveForm() {
@@ -302,7 +311,7 @@ const prog = () => S.progress;
 const AL = {
   inicio() {
     const s = S.me;
-    if (s.status !== 'ativo') return ph(EB, `Olá, ${esc(s.name.split(' ')[0])}`, '') + `<div class="note"><span class="ic">${I('user')}</span><div><b>Sua conta foi criada.</b> O acesso ao curso é liberado assim que o pagamento for confirmado. <a href="${esc(waLink(S.settings.whatsapp || ''))}?text=${encodeURIComponent('Oi, Sammy! Criei minha conta na Gnoske e quero liberar o acesso à LOGOS.')}" target="_blank" rel="noopener">Falar com o Sammy no WhatsApp</a>.</div></div>`;
+    if (s.status !== 'ativo') return ph(EB, `Olá, ${esc(s.name.split(' ')[0])}`, '') + `<div class="note"><span class="ic">${I('user')}</span><div><b>${S.enrolled ? 'Sua inscrição foi recebida.' : 'Sua conta foi criada.'}</b> ${S.enrolled ? '' : '<a href="/inscricao/">Complete a sua inscrição no curso</a>. '}O acesso às aulas é liberado assim que o pagamento for confirmado. ${S.enrolled && /^https:\/\//.test(S.buyUrl) ? `<a href="${esc(S.buyUrl)}" target="_blank" rel="noopener">Ir para o pagamento</a>. ` : ''}<a href="${esc(waLink(S.settings.whatsapp || ''))}?text=${encodeURIComponent('Oi, Sammy! Criei minha conta na Gnoske e quero liberar o acesso à LOGOS.')}" target="_blank" rel="noopener">Falar com o Sammy no WhatsApp</a>.</div></div>`;
     const pr = prog(), L = pubL(), vis = L.filter((l) => pr[l.id] === 'visto').length, cur = L.find((l) => pr[l.id] === 'andamento') || L.find((l) => !pr[l.id]), nv = novas(), nx = S.lives[0];
     return ph(EB, `Olá, ${esc(s.name.split(' ')[0])}`, `Você já viu ${vis} de ${L.length} aulas da LOGOS.`) +
       (nv.length ? `<a class="note" href="#avisos" style="text-decoration:none;color:inherit;margin-bottom:14px"><span class="ic">${I('bell')}</span><div style="flex:1"><b>${nv.length} aula${nv.length > 1 ? 's' : ''} nova${nv.length > 1 ? 's' : ''}</b><div class="d" style="font-size:13px">${esc(nv[nv.length - 1].title)}</div></div></a>` : '') +
@@ -380,7 +389,8 @@ function bindSite() {
     f.querySelector('#s-gre').textContent = g && !/^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(g) ? 'O link do grupo começa com https://chat.whatsapp.com/' : '';
     if (n.length < 12 || f.querySelector('#s-gre').textContent) return;
     const body = { heroTitle: v('#s-ht'), heroText: v('#s-hx'), whatsapp: n, waMsg: v('#s-wm'), instagram: v('#s-ig'), tiktok: v('#s-tk'), youtube: v('#s-yt').trim(), signup: v('#s-su'), group: g,
-      bio: v('#s-bio'), facts: v('#s-fc'), price: v('#s-pr'), priceNote: v('#s-pn'), buyUrl: v('#s-bu').trim(), contactEmail: v('#s-em').trim(), owner: v('#s-ow') };
+      bio: v('#s-bio'), facts: v('#s-fc'), price: v('#s-pr'), priceNote: v('#s-pn'), buyUrl: v('#s-bu').trim(), contactEmail: v('#s-em').trim(), owner: v('#s-ow'),
+      freeTitle: v('#s-ft'), freeVideo: v('#s-fv').trim(), waLeadMsg: v('#s-lm'), notifyEmail: v('#s-ne').trim() };
     await act(async () => {
       const pdf = f.querySelector('#s-pdf').files[0];
       if (pdf) { const r = await api('POST', 'files', undefined, pdf, '?public=1'); body.pdfId = r.id; body.pdfName = r.name; }
@@ -436,6 +446,7 @@ document.addEventListener('click', (e) => {
   else if (d.dlead) confirmBox('Apagar este contato?', 'Apagar', () => act(() => api('DELETE', 'leads/' + d.dlead), 'Contato apagado.'));
   else if (t.id === 's-mt') { const nv = !S.settings.maintenance; act(() => api('PUT', 'settings', { maintenance: nv }), nv ? 'Site em manutenção.' : 'Site aberto.'); }
   else if (t.id === 'copy-leads') { const rows = [['Nome','WhatsApp','E-mail','Estuda','Veio de','Data']].concat(S.leads.map((l) => [l.name, l.wa, l.email, l.study, l.from, l.at.slice(0, 10)])); const tsv = rows.map((r) => r.map((x) => String(x ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n'); (navigator.clipboard?.writeText(tsv) || Promise.reject()).then(() => toast('Lista copiada. Cole no Google Planilhas.'), () => toast('Não deu para copiar neste aparelho. Use Baixar planilha.')); }
+  else if (t.id === 'mail-test') act(() => api('POST', 'mail-test', {}), 'E-mail enviado. Confira também a caixa de spam.');
   else if (t.id === 'bot-reset') { UI.bot = null; render(); }
   else if (t.id === 'add-p') formBox('Adicionar pessoa', `<label for="p-n">Nome</label><input id="p-n" maxlength="80"><label for="p-e">E-mail</label><input id="p-e" type="email" maxlength="190"><label for="p-r">Papel</label><select id="p-r"><option value="aluno">Aluno</option><option value="professor">Professor</option><option value="admin">Admin</option></select><label for="p-s">Senha inicial (mínimo 8 caracteres)</label><input id="p-s" type="password" autocomplete="new-password"><p class="hint">A pessoa entra com esse e-mail e essa senha, e pode trocar a senha depois.</p>`, 'Adicionar', (l) => api('POST', 'users', { name: l.querySelector('#p-n').value, email: l.querySelector('#p-e').value, role: l.querySelector('#p-r').value, password: l.querySelector('#p-s').value }).then(() => toast('Pessoa adicionada.')));
   else if (t.id === 'pw') formBox('Trocar sua senha', `<label for="pw-c">Senha atual</label><input id="pw-c" type="password" autocomplete="current-password"><label for="pw-n">Nova senha (mínimo 8 caracteres)</label><input id="pw-n" type="password" autocomplete="new-password">`, 'Trocar senha', (l) => api('POST', 'me/password', { current: l.querySelector('#pw-c').value, password: l.querySelector('#pw-n').value }).then(() => toast('Senha trocada.')));

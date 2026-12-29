@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Faça a sua inscrição no curso LOGOS, da Gnoske Educação.">
+<title>Inscrição no curso LOGOS · Gnoske Educação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel.css">
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="Gnoske Educação"><svg viewBox="-90 -44 180 94" aria-hidden="true"><polygon points="0,46 -86,30 -86,-40 0,-24" fill="#DDBF78"/><polygon points="0,46 86,30 86,-40 0,-24" fill="#B89A55"/><g stroke="#243A5A" stroke-width="6"><line x1="-72" y1="-26" x2="-10" y2="-16"/><line x1="-72" y1="-8" x2="-10" y2="2"/><line x1="-72" y1="10" x2="-10" y2="20"/><line x1="10" y1="-16" x2="72" y2="-26"/><line x1="10" y1="2" x2="72" y2="-8"/><line x1="10" y1="20" x2="72" y2="10"/><line x1="0" y1="-26" x2="0" y2="48" stroke-width="8"/></g></svg><span><b>GNOSKE</b><small>Educação</small></span></a></div></header>
+<main style="padding:16px">
+<div class="login">
+<div class="hd"><img src="/logos-logo-branco.png" alt="LOGOS" width="675" height="236"></div>
+<div class="bd">
+<form id="f" novalidate>
+<h1 style="font-size:24px;margin:6px 0">Inscrição no curso LOGOS</h1>
+<p style="color:var(--mu);margin:4px 0 6px">8 módulos online para aprender a aprender. Preencha uma vez e sua conta de aluno já fica criada.</p>
+<div id="preco" class="note" hidden></div>
+<div aria-hidden="true" style="position:absolute;left:-9999px"><label for="site">Não preencha</label><input id="site" tabindex="-1" autocomplete="off"></div>
+<label for="n">Seu nome completo</label><input id="n" autocomplete="name" maxlength="80">
+<label for="w">Seu WhatsApp com DDD</label><input id="w" type="tel" inputmode="tel" autocomplete="tel" placeholder="(88) 99999-9999" maxlength="20">
+<label for="e">Seu e-mail</label><input id="e" type="email" autocomplete="email" maxlength="190">
+<label for="s">O que você estuda hoje? (opcional)</label><select id="s"><option value="">Escolha</option><option>Escola</option><option>ENEM ou vestibular</option><option>Faculdade</option><option>Concurso</option><option>Pós-graduação</option><option>Estudo por conta própria</option></select>
+<label for="g">O que você mais quer melhorar? (opcional)</label><select id="g"><option value="">Escolha</option><option>Lembrar o que estudei</option><option>Parar de deixar para depois</option><option>Ler e entender textos</option><option>Perder o medo da prova</option><option>Escrever melhor</option></select>
+<div id="cs"><label for="p">Crie uma senha (mínimo 8 caracteres)</label><input id="p" type="password" autocomplete="new-password" minlength="8"></div>
+<label for="t" style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="t" type="checkbox" style="width:22px;min-height:22px;flex:none"><span>Li e aceito os <a href="/termos/" target="_blank">Termos de Uso</a> e a <a href="/privacidade/" target="_blank">Política de Privacidade</a>. Sei que estes dados vão por e-mail ao professor, que pode me chamar no WhatsApp.</span></label>
+<div class="err" id="er" role="alert"></div>
+<button class="btn" type="submit" style="width:100%;margin-top:16px">Enviar minha inscrição</button>
+</form>
+<div id="ok" tabindex="-1" style="outline:0" hidden></div>
+<p class="hint" style="text-align:center;margin-top:14px">Já tem conta? <a href="/entrar/">Entrar</a> · <a href="/">Voltar para o site</a></p>
+</div></div>
+</main>
+<script>
+(() => {
+const $ = (i) => document.getElementById(i);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const https = (u) => /^https:\/\//.test(u || '');
+let logado = false;
+try { const m = JSON.parse(sessionStorage.getItem('gnoske-eu') || 'null'); if (m) { $('n').value = m.name || ''; $('w').value = m.wa || ''; $('e').value = m.email || ''; } } catch (e) {}
+fetch('/api/public').then((r) => r.ok ? r.json() : null).then((p) => { if (!p) return;
+  if (p.price) { $('preco').innerHTML = '<div><b>' + esc(p.price) + '</b>' + (p.priceNote ? '<div>' + esc(p.priceNote) + '</div>' : '') + '</div>'; $('preco').hidden = false; }
+  if (p.me && p.me.role === 'aluno') { logado = true; $('n').value = p.me.name; $('e').value = p.me.email; $('e').readOnly = true; $('cs').hidden = true; }
+}).catch(() => {});
+$('f').onsubmit = async (ev) => { ev.preventDefault();
+  const b = ev.target.querySelector('button'), falta = (id, m) => { $('er').textContent = m; $(id).focus(); };
+  const d = { name: $('n').value.trim(), wa: $('w').value.replace(/\D/g, ''), email: $('e').value.trim(), study: $('s').value, goal: $('g').value, password: $('p').value, terms: $('t').checked, site: $('site').value };
+  if (d.name.length < 2) return falta('n', 'Escreva seu nome.');
+  if (d.wa.length < 10 || d.wa.length > 13) return falta('w', 'Escreva seu WhatsApp com DDD.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return falta('e', 'Escreva um e-mail completo, como nome@email.com.');
+  if (!logado && d.password.length < 8) return falta('p', 'A senha precisa de pelo menos 8 caracteres.');
+  if (!d.terms) return falta('t', 'Para se inscrever, aceite os Termos de Uso e a Política de Privacidade.');
+  b.disabled = true; $('er').textContent = '';
+  try {
+    const r = await fetch('/api/enroll', { method: 'POST', headers: { 'content-type': 'application/json', 'x-gnoske': '1' }, body: JSON.stringify(d), credentials: 'same-origin' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { $('er').innerHTML = esc(j.error || 'Não deu certo. Tente de novo.') + (j.login ? ' <a href="/entrar/">Entrar</a>' : ''); b.disabled = false; return; }
+    const pagar = !j.active && https(j.buyUrl), full = 'width:100%;margin-top:12px';
+    $('ok').innerHTML = '<h1 style="font-size:24px;margin:6px 0">Inscrição recebida, ' + esc(d.name.split(' ')[0]) + '!</h1>'
+      + '<p>' + (j.active ? 'Seu acesso já está liberado. Bons estudos!' : pagar ? 'Falta só o pagamento. O acesso às aulas é liberado depois da confirmação.' : 'O próximo passo é combinar o pagamento com o Sammy no WhatsApp. O acesso às aulas é liberado depois da confirmação.') + '</p>'
+      + (j.active ? '<a class="btn" style="' + full + '" href="/aluno/">Começar a estudar</a>' : pagar ? '<a class="btn" style="' + full + '" href="' + esc(j.buyUrl) + '" target="_blank" rel="noopener">Ir para o pagamento</a>' : '')
+      + '<a class="btn ' + (j.active || pagar ? 'ghost' : '') + '" style="' + full + '" href="' + esc(j.wa) + '" target="_blank" rel="noopener">Falar com o Sammy no WhatsApp</a><p class="hint">A mensagem já abre escrita com o seu nome. É só tocar em enviar.</p>'
+      + (j.active ? '' : '<a class="btn ghost" style="' + full + '" href="/aluno/">Ver minha área do aluno</a>');
+    $('f').hidden = true; $('ok').hidden = false; $('ok').focus(); scrollTo(0, 0);
+  } catch (e) { $('er').textContent = 'Sem conexão. Tente de novo.'; b.disabled = false; }
+};
+})();
+</script>
+</body>
+</html>
