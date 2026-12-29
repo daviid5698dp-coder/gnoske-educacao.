@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos de Uso · Gnoske Educação</title>
+<meta name="description" content="Regras de uso do site e do curso LOGOS, compra, cancelamento e reembolso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel.css">
+<style>.doc{max-width:760px;margin:0 auto;padding:28px 20px 72px;font-size:16px;line-height:1.65}.doc h1{font-size:32px;margin:0 0 6px}.doc h2{font-size:20px;margin:30px 0 8px}.doc p,.doc ul{margin:0 0 12px}.doc li{margin-bottom:6px}</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/"><span><b>GNOSKE</b><small>Educação</small></span></a></div></header>
+<main class="doc">
+<h1>Termos de Uso</h1>
+<p class="hint">Atualizado em 29 de dezembro de 2026.</p>
+<p>Estas são as regras para usar o site da Gnoske Educação e o curso LOGOS. Ao criar uma conta, você concorda com elas.</p>
+<h2>O curso</h2>
+<p>A LOGOS é um curso online sobre como estudar e aprender, organizado em 8 módulos. As aulas são liberadas na plataforma conforme são publicadas. O preço e as condições da sua inscrição são informados antes do pagamento.</p>
+<p>O curso ensina método de estudo. O resultado depende da dedicação de cada pessoa, e não prometemos nota, aprovação ou emprego.</p>
+<h2>Sua conta</h2>
+<ul>
+<li>A conta é pessoal. Não compartilhe a senha nem o acesso às aulas.</li>
+<li>O acesso às aulas pagas é liberado depois da confirmação do pagamento.</li>
+<li>Podemos bloquear contas usadas para copiar ou revender as aulas, ou para ofender outras pessoas.</li>
+</ul>
+<h2>Desistência e reembolso</h2>
+<p>Você pode desistir da compra em até 7 dias, sem explicar o motivo, e receber de volta tudo o que pagou. Esse direito está no artigo 49 do Código de Defesa do Consumidor. Peça pelo mesmo canal em que comprou ou pelo contato abaixo, e nós confirmamos o recebimento do pedido.</p>
+<h2>Conteúdo</h2>
+<p>Vídeos, textos, PDFs e a marca pertencem à Gnoske Educação ou a quem os criou. Você pode usar o material para o seu estudo, mas não pode publicar, copiar para outras pessoas ou vender.</p>
+<h2>Relatos e dúvidas</h2>
+<p>Ao enviar um relato, você autoriza que ele apareça no site com o seu primeiro nome e a cidade, se for aprovado. Você pode pedir para tirar quando quiser.</p>
+<h2>Funcionamento</h2>
+<p>O site pode ficar fora do ar por um tempo para manutenção ou por falha de um serviço que usamos. Avisamos quando for programado.</p>
+<h2>Mudanças</h2>
+<p>Se estas regras mudarem, a nova versão fica nesta página, com a data. Uma mudança não tira direitos de uma compra já feita.</p>
+<h2>Contato</h2>
+<p>WhatsApp: <a id="wa" href="https://wa.me/5588996341305">falar com a Gnoske Educação</a><span id="em"></span>.</p>
+<p id="ow" hidden></p>
+<p><a href="/">Voltar para o site</a> · <a href="/privacidade/">Política de Privacidade</a></p>
+</main>
+<script>
+fetch('/api/public').then(r=>r.ok?r.json():null).then(p=>{if(!p)return;const $=i=>document.getElementById(i);
+if(p.whatsapp)$('wa').href='https://wa.me/'+p.whatsapp.replace(/\D/g,'');
+if(p.contactEmail)$('em').textContent=' · E-mail: '+p.contactEmail;
+if(p.owner){$('ow').textContent='Responsável: '+p.owner;$('ow').hidden=false}}).catch(()=>{});
+</script>
+</body>
+</html>

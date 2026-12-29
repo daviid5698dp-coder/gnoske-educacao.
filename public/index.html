@@ -6,6 +6,12 @@
 <title>Gnoske Educação · Curso LOGOS</title>
 <meta name="description" content="Curso LOGOS, da Gnoske Educação: aprenda a aprender em 8 módulos 100% online. Baixe o PDF grátis com os erros mais comuns de quem estuda e entre no grupo do WhatsApp.">
 <meta name="theme-color" content="#243A5A">
+<meta property="og:url" content="/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gnoske Educação · Curso LOGOS">
 <meta property="og:description" content="Aprenda a aprender: 8 módulos online e um PDF grátis com os erros que travam o seu estudo.">
@@ -164,6 +170,14 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 .ctas .btn{width:100%}.badge{left:12px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro,.rise,.grow,.float{animation:none!important}.btn,.send,.card{transition:none}.card:hover{transform:none}}
+#cursos .bar{margin-bottom:0}.curso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#FFFFFF;border:1px solid var(--bd);border-radius:24px;overflow:hidden}
+.curso .capa{background:#243A5A;display:grid;place-items:center;padding:40px}.curso .capa img{width:min(100%,320px);height:auto}
+.curso .txt{padding:32px}.curso h3{font-size:26px}.curso .txt p{color:var(--mu);margin:8px 0 18px}.curso .preco{margin-bottom:18px}
+@media (max-width:860px){.curso{grid-template-columns:1fr}.curso .capa{padding:32px}.curso .txt{padding:24px}}
+[hidden]{display:none!important}
+.bigbook{width:62%;height:auto}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.preco{font:700 30px/1.15 'Space Grotesk',sans-serif;color:var(--tx);margin:0}.box #preco{margin:4px 0 24px}.box #preco .btn{margin-top:14px}.chk a{color:#243A5A;font-weight:600}.box #preco p{margin:4px 0 12px}
+.about.solo .wrap{grid-template-columns:minmax(0,760px)}
 </style>
 </head>
 <body>
@@ -181,11 +195,11 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 
 <nav><div class="wrap">
 <a class="logo" href="#inicio" aria-label="Gnoske Educação, início"><svg class="book" viewBox="-90 -44 180 94" aria-hidden="true"><polygon points="0,46 -86,30 -86,-40 0,-24" fill="#DDBF78"/><polygon points="0,46 86,30 86,-40 0,-24" fill="#B89A55"/><g style="stroke:var(--bg)" stroke-width="6" stroke-linecap="butt"><line x1="-72" y1="-26" x2="-10" y2="-16"/><line x1="-72" y1="-8" x2="-10" y2="2"/><line x1="-72" y1="10" x2="-10" y2="20"/><line x1="10" y1="-16" x2="72" y2="-26"/><line x1="10" y1="2" x2="72" y2="-8"/><line x1="10" y1="20" x2="72" y2="10"/><line x1="0" y1="-26" x2="0" y2="48" stroke-width="8"/></g></svg><span class="lt"><b>GNOSKE</b><span>Educação</span></span></a>
-<div class="links"><a href="#grupo">PDF grátis</a><a href="#modulos">Módulos</a><a href="#mural">Mural</a><a href="#sobre">Quem é</a><a href="#perguntas">Dúvidas</a><a href="/entrar/">Entrar</a></div>
+<div class="links"><a href="#cursos">Cursos</a><a href="#contato">Como fazer parte</a><a href="#grupo">PDF grátis</a><a href="#mural" hidden>Mural</a><a href="#sobre" hidden>Quem é</a><a href="#perguntas">Dúvidas</a><a href="/entrar/">Entrar</a></div>
 <a class="btn small" href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
 </div>
-<div class="menu" id="menu"><a href="#grupo">PDF grátis e grupo</a><a href="#modulos">Módulos</a><a href="#mural">Mural</a><a href="#sobre">Quem é</a><a href="#perguntas">Dúvidas</a><a href="#contato">Contato</a><a href="/entrar/">Entrar na plataforma</a>
+<div class="menu" id="menu"><a href="#cursos">Cursos</a><a href="#modulos">Módulos</a><a href="#contato">Como fazer parte</a><a href="#grupo">PDF grátis e grupo</a><a href="#mural" hidden>Mural</a><a href="#sobre" hidden>Quem é</a><a href="#perguntas">Dúvidas</a><a href="/entrar/">Já sou aluno: entrar</a>
 <a class="btn gold" href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Falar no WhatsApp</a></div></nav>
 
 <header class="hero blue" id="inicio"><div class="wrap">
@@ -195,11 +209,11 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 <h1>Aprenda a <span class="hl">aprender.</span></h1>
 <p>Procrastinar não é preguiça, e dar "branco" na prova não é falta de inteligência. No curso LOGOS, você descobre como o seu cérebro aprende e passa a estudar com método, em 8 módulos.</p>
 <div class="ctas">
-<a class="btn gold" href="#grupo"><svg class="wa" aria-hidden="true"><use href="#i-doc"/></svg>Baixar o PDF grátis</a>
-<a class="btn line" href="#modulos">Conhecer os 8 módulos</a>
+<a class="btn gold" href="/entrar/#criar">Quero ser aluno</a>
+<a class="btn line" href="#grupo"><svg class="wa" aria-hidden="true"><use href="#i-doc"/></svg>Quero o PDF grátis</a>
 </div>
 </div>
-<div class="photo intro"><div class="ring">S</div><small>Foto do Sammy entra aqui</small>
+<div class="photo intro" id="foto1"><svg class="bigbook" viewBox="-90 -44 180 94" aria-hidden="true"><polygon points="0,46 -86,30 -86,-40 0,-24" fill="#DDBF78"/><polygon points="0,46 86,30 86,-40 0,-24" fill="#B89A55"/><g style="stroke:var(--bg)" stroke-width="6" stroke-linecap="butt"><line x1="-72" y1="-26" x2="-10" y2="-16"/><line x1="-72" y1="-8" x2="-10" y2="2"/><line x1="-72" y1="10" x2="-10" y2="20"/><line x1="10" y1="-16" x2="72" y2="-26"/><line x1="10" y1="2" x2="72" y2="-8"/><line x1="10" y1="20" x2="72" y2="10"/><line x1="0" y1="-26" x2="0" y2="48" stroke-width="8"/></g></svg>
 <div class="badge"><b>8 módulos</b><span>aulas online de 30 a 60 min</span></div></div>
 </div></header>
 
@@ -215,32 +229,41 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 <div class="verdict rise"><b>O problema não é você.</b><p>A escola e a faculdade cobram que você estude sozinho, mas quase ninguém ensina como o cérebro aprende. A LOGOS ensina.</p></div>
 </div></section>
 
+<section class="soft" id="cursos"><div class="wrap">
+<div class="head"><span class="label">O que é a Gnoske</span><h2>Uma escola online para quem quer aprender a estudar</h2><div class="bar grow"></div>
+<p>A Gnoske Educação ensina método de estudo, com aulas gravadas, aulão ao vivo e um lugar para tirar dúvidas. O primeiro curso é a LOGOS.</p></div>
+<article class="curso rise">
+<div class="capa"><img src="logos-logo-branco.png" alt="LOGOS" width="675" height="236" loading="lazy"></div>
+<div class="txt"><h3>Curso LOGOS</h3><p>Aprender a aprender, em 8 módulos 100% online, no seu ritmo.</p>
+<div id="curso-preco" class="preco" hidden></div>
+<div class="ctas"><a class="btn gold" href="/entrar/#criar">Quero ser aluno</a><a class="btn line" href="#modulos">Ver os 8 módulos</a></div></div>
+</article>
+</div></section>
+
 <section class="blue" id="grupo"><div class="wrap lead">
 <div class="rise"><span class="label">PDF grátis</span>
 <h2>Os erros que podem estar travando o seu estudo</h2>
 <p>Baixe de graça o PDF que mostra os erros mais comuns de quem estuda e como resolver cada um.</p>
-<ul><li>Você recebe o PDF na hora.</li><li>Entra no grupo do WhatsApp da LOGOS.</li><li>Fica sabendo primeiro quando abrirem as inscrições.</li></ul></div>
-<form id="lead" class="rise" novalidate><h3>Quero o PDF e entrar no grupo</h3><div aria-hidden="true" style="position:absolute;left:-9999px"><label for="l-site">Não preencha</label><input id="l-site" tabindex="-1" autocomplete="off"></div>
+<ul><li data-pdf>Você recebe o PDF pelo WhatsApp.</li><li data-grupo>Recebe o convite do grupo do WhatsApp da LOGOS.</li><li>Fica sabendo primeiro quando abrirem as inscrições.</li></ul></div>
+<form id="lead" class="rise" novalidate><h3>Quero o PDF e o convite do grupo</h3><div aria-hidden="true" style="position:absolute;left:-9999px"><label for="l-site">Não preencha</label><input id="l-site" tabindex="-1" autocomplete="off"></div>
 <label for="l-nome">Seu nome</label><input id="l-nome" type="text" autocomplete="name" aria-describedby="e-lnome"><span class="err" id="e-lnome"></span>
 <label for="l-wa">Seu WhatsApp com DDD</label><input id="l-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="(88) 99999-9999" aria-describedby="e-lwa"><span class="err" id="e-lwa"></span>
 <label for="l-mail">Seu e-mail (opcional)</label><input id="l-mail" type="email" autocomplete="email">
-<label class="chk" for="l-ok"><input id="l-ok" type="checkbox" aria-describedby="e-lok">Aceito receber mensagens da Gnoske Educação pelo WhatsApp e por e-mail. Posso sair quando quiser.</label><span class="err" id="e-lok"></span>
-<button class="send" type="submit">Baixar o PDF e entrar no grupo</button><span class="ok" id="l-done" role="status"></span>
+<label class="chk" for="l-ok"><input id="l-ok" type="checkbox" aria-describedby="e-lok"><span>Aceito receber mensagens da Gnoske Educação pelo WhatsApp e por e-mail. Posso sair quando quiser. Veja a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label><span class="err" id="e-lok"></span>
+<button class="send" type="submit">Quero receber o PDF</button><span class="ok" id="l-done" role="status"></span>
 </form></div></section>
 
-<section class="soft" id="mural"><div class="wrap">
+<section class="soft" id="mural" hidden><div class="wrap">
 <div class="head"><span class="label">Mural da comunidade</span><h2>Cada feedback é um tijolo deste mural.</h2><div class="bar grow"></div>
-<p>Role a página e veja o mural se montar. Aqui entram os relatos reais de quem já está aplicando o método nos estudos, com a resposta do Sammy.</p></div>
+<p>Relatos de quem já está aplicando o método nos estudos, com a resposta do Sammy.</p></div>
 <div class="grid3" id="cards"></div>
-<p class="note">Os cards acima mostram o espaço dos relatos. Os feedbacks reais entram quando os primeiros mentorados mandarem.</p>
 </div></section>
 
-<section class="about" id="sobre"><div class="wrap">
-<div class="photo rise"><div class="ring">S</div><small>Foto do Sammy em ação</small></div>
+<section class="about" id="sobre" hidden><div class="wrap">
+<div class="photo rise" id="foto2" hidden></div>
 <div class="rise"><span class="label">Quem é o Sammy</span>
 <h2>O Sammy e a ideia por trás da LOGOS</h2>
-<p>Aqui entra a história do Sammy: como começou, por que criou a LOGOS e por que quer ouvir quem acompanha.</p>
-<span class="pill">Anos de experiência</span><span class="pill">Alunos</span><span class="pill">Onde atua</span></div>
+<p id="bio" style="white-space:pre-line"></p><div id="facts"></div></div>
 </div></section>
 
 <section class="blue" id="modulos"><div class="wrap">
@@ -260,25 +283,27 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 <section class="soft" id="perguntas"><div class="wrap">
 <div class="head"><span class="label">Perguntas frequentes</span><h2>Dúvidas comuns sobre a LOGOS</h2><div class="bar grow"></div></div>
 <div class="faq">
-<details class="rise" open><summary>Como faço para entrar na LOGOS?<i aria-hidden="true"></i></summary><p>Chame o Sammy no WhatsApp pelo botão do site. Ele explica como o curso funciona e tira suas dúvidas antes de você começar.</p></details>
+<details class="rise" open><summary>Como faço para entrar na LOGOS?<i aria-hidden="true"></i></summary><p id="faq-entrar">Toque em "Quero ser aluno" e crie a sua conta. Depois, fale com o Sammy no WhatsApp para confirmar a inscrição, e ele libera as aulas. Se quiser tirar dúvidas antes, é só chamar.</p></details>
 <details class="rise"><summary>Para quem é o curso LOGOS?<i aria-hidden="true"></i></summary><p>Para estudantes em geral, da escola à faculdade, que querem aprender a aprender: estudar com método e guardar o que estudaram.</p></details>
 <details class="rise"><summary>Como funcionam as aulas?<i aria-hidden="true"></i></summary><p>São 8 módulos 100% online, com aulas de 30 a 60 minutos para assistir quando quiser. Por enquanto, também tem um aulão ao vivo para tirar dúvidas.</p></details>
-<details class="rise"><summary>O PDF é grátis mesmo?<i aria-hidden="true"></i></summary><p>É. Você deixa seu nome e WhatsApp, recebe o PDF na hora e entra no grupo da LOGOS.</p></details>
-<details class="rise"><summary>Quanto custa?<i aria-hidden="true"></i></summary><p>O Sammy passa o valor e as formas de pagamento no WhatsApp.</p></details>
+<details class="rise"><summary>O PDF é grátis mesmo?<i aria-hidden="true"></i></summary><p>É. Você deixa seu nome e WhatsApp, recebe o PDF e o convite do grupo da LOGOS.</p></details>
+<details class="rise"><summary>Quanto custa?<i aria-hidden="true"></i></summary><p id="faq-preco">O Sammy passa o valor e as formas de pagamento no WhatsApp.</p></details>
 </div>
 
 </div></section>
 
 <section id="contato"><div class="wrap">
+<div class="head"><span class="label">Como fazer parte</span><h2>Três passos para virar aluno</h2><div class="bar grow"></div></div>
 <div class="steps">
-<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span><b>01</b></div><h3>Baixe o PDF grátis</h3><p>Veja os erros que podem estar travando o seu estudo.</p></div>
-<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#wa"/></svg></span><b>02</b></div><h3>Entre no grupo</h3><p>No grupo do WhatsApp você recebe conteúdo e fica sabendo das inscrições.</p></div>
-<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#i-book"/></svg></span><b>03</b></div><h3>Comece a LOGOS</h3><p>Assista aos 8 módulos online e tire dúvidas no aulão ao vivo.</p></div>
+<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><b>01</b></div><h3>Crie a sua conta</h3><p>É grátis e leva um minuto: nome, e-mail e senha.</p></div>
+<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#wa"/></svg></span><b>02</b></div><h3 id="p2t">Confirme a inscrição</h3><p id="p2d">Fale com o Sammy no WhatsApp para combinar o pagamento e tirar dúvidas.</p></div>
+<div class="rise"><div class="top"><span class="ico"><svg aria-hidden="true"><use href="#i-book"/></svg></span><b>03</b></div><h3>Comece a estudar</h3><p>Com o acesso liberado, as aulas aparecem na sua área do aluno.</p></div>
 </div>
+<p style="margin:-16px 0 48px"><a class="btn gold" href="/entrar/#criar">Criar minha conta de aluno</a></p>
 <div class="box blue rise">
-<div><h2>Quer entrar na LOGOS?</h2><p>Chama o Sammy no WhatsApp. A conversa já abre com uma mensagem pronta:</p>
-<div class="bubble">"Oi, Sammy! Vim pelo site e quero saber mais sobre o curso LOGOS."</div>
-<a class="btn gold" href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Chamar no WhatsApp</a><p class="note">WhatsApp: (88) 99634-1305</p></div>
+<div><h2>Quer entrar na LOGOS?</h2><div id="preco" hidden></div><p>Chama o Sammy no WhatsApp. A conversa já abre com uma mensagem pronta:</p>
+<div class="bubble" id="bolha">"Oi, Sammy! Vim pelo site e quero saber mais sobre o curso LOGOS."</div>
+<a class="btn gold" href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Chamar no WhatsApp</a><p class="note">WhatsApp: <span data-fone>(88) 99634-1305</span></p></div>
 <form id="fb" novalidate><div aria-hidden="true" style="position:absolute;left:-9999px"><label for="f-site">Não preencha</label><input id="f-site" tabindex="-1" autocomplete="off"></div><h3>Já é aluno? Deixe seu feedback</h3>
 <label for="f-nome">Seu nome</label><input id="f-nome" type="text" autocomplete="name" aria-describedby="e-nome"><span class="err" id="e-nome"></span>
 <span class="lbl" id="nota-l">Sua nota</span><div class="rate" id="rate" role="group" aria-labelledby="nota-l" aria-describedby="e-nota"></div><span class="err" id="e-nota"></span>
@@ -291,18 +316,16 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A23B3B}
 <footer class="deep"><div class="wrap">
 <div class="fcols">
 <div><span style="display:flex;align-items:center;gap:10px"><svg class="book" viewBox="-90 -44 180 94" aria-hidden="true"><polygon points="0,46 -86,30 -86,-40 0,-24" fill="#DDBF78"/><polygon points="0,46 86,30 86,-40 0,-24" fill="#B89A55"/><g style="stroke:var(--bg)" stroke-width="6" stroke-linecap="butt"><line x1="-72" y1="-26" x2="-10" y2="-16"/><line x1="-72" y1="-8" x2="-10" y2="2"/><line x1="-72" y1="10" x2="-10" y2="20"/><line x1="10" y1="-16" x2="72" y2="-26"/><line x1="10" y1="2" x2="72" y2="-8"/><line x1="10" y1="20" x2="72" y2="10"/><line x1="0" y1="-26" x2="0" y2="48" stroke-width="8"/></g></svg><b>GNOSKE EDUCAÇÃO</b></span><p>Curso LOGOS: aprender a aprender, em 8 módulos 100% online.</p></div>
-<div><h4>Navegar</h4><a href="#mural">Mural</a><a href="#sobre">Quem é</a><a href="#modulos">Módulos</a><a href="#perguntas">Dúvidas</a></div>
-<div><h4>Contato</h4><a href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener">WhatsApp (88) 99634-1305</a><a href="#contato">Deixar feedback</a><span style="display:block;color:#9FB0C6;font-size:14px;padding-top:5px">Instagram, TikTok e YouTube: links a definir</span></div>
+<div><h4>Navegar</h4><a href="#mural" hidden>Mural</a><a href="#sobre" hidden>Quem é</a><a href="#modulos">Módulos</a><a href="#perguntas">Dúvidas</a></div>
+<div><h4>Contato</h4><a href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener">WhatsApp <span data-fone>(88) 99634-1305</span></a><a href="#contato">Deixar feedback</a><span id="redes"></span></div>
 </div>
-<div class="fbot"><span>© 2026 Gnoske Educação. Todos os direitos reservados.</span><a href="#inicio">Voltar ao topo ↑</a></div>
+<div class="fbot"><span>© <span id="ano">2026</span> Gnoske Educação. Todos os direitos reservados.<span id="dono"></span></span><span><a href="/termos/">Termos de Uso</a> · <a href="/privacidade/">Privacidade</a></span><a href="#inicio">Voltar ao topo ↑</a></div>
 </div></footer>
 <a class="float" href="https://wa.me/5588996341305?text=Oi%2C%20Sammy!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20o%20curso%20LOGOS." target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg aria-hidden="true"><use href="#wa"/></svg></a>
 
 <script>
 {
 const star=(on)=>`<svg fill="${on?'#DDBF78':'var(--off)'}" aria-hidden="true"><use href="#st"/></svg>`;
-const cards=[[5,[100,92,60],1],[5,[95,70],0],[4,[100,88,94,40],0],[5,[90,55],1],[5,[100,97,75],0],[4,[85,100,50],1]];
-document.getElementById('cards').innerHTML=cards.map(([n,ls,r],i)=>`<article class="card rise" style="animation-range:entry ${(i%3)*8}% cover ${30+(i%3)*8}%"><div class="stars" role="img" aria-label="${n} de 5 estrelas">${[1,2,3,4,5].map(k=>star(k<=n)).join('')}</div>${ls.map(w=>`<span class="sk" style="width:${w}%"></span>`).join('')}<span class="who">Nome · cidade</span>${r?'<div class="reply">Sammy respondeu<span class="sk"></span></div>':''}</article>`).join('');
 const mods=[['Aprender a estudar','Organize a rotina e pare de gastar energia decidindo o que estudar.'],['Ler com estratégia','Leia textos longos sabendo o que procurar antes de começar.'],['Compreender de verdade','Ligue o conteúdo novo ao que você já sabe e explique com suas palavras.'],['Dar sentido ao conteúdo','Conecte o que você estuda com a sua vida e os seus objetivos.'],['Praticar para lembrar','Troque o marca-texto pela recordação ativa, que fixa de verdade.'],['Aprender com o erro','Use o erro como diagnóstico e tire o medo da prova.'],['Revisar no tempo certo','Revise no tempo que o cérebro precisa para guardar.'],['Escrever sem travar','Separe o plano da escrita e pare de travar na folha em branco.']];
 document.getElementById('mods').innerHTML=mods.map(([t,d],i)=>`<article class="card mod rise" style="animation-range:entry ${(i%4)*6}% cover ${28+(i%4)*6}%"><span class="n">0${i+1}</span><h3>${t}</h3><p>${d}</p></article>`).join('');
 let nota=0;const rate=document.getElementById('rate');
@@ -316,13 +339,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open
 const onScroll=()=>nav.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
 const links=[...nav.querySelectorAll('.links a')];
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['grupo','mural','sobre','modulos','perguntas','contato'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})}
+['cursos','grupo','mural','sobre','modulos','perguntas','contato'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})}
 const lead=document.getElementById('lead');
 lead.addEventListener('submit',e=>{e.preventDefault();
 const nome=document.getElementById('l-nome').value.trim(),wa=document.getElementById('l-wa').value.replace(/\D/g,''),ok=document.getElementById('l-ok').checked;
 const a=flag('l-nome','e-lnome',nome?'':'Escreva seu nome.');
 const b=flag('l-wa','e-lwa',wa.length>=10&&wa.length<=13?'':'Escreva seu WhatsApp com DDD.');
-const c=flag('l-ok','e-lok',ok?'':'Marque para receber o PDF e entrar no grupo.');
+const c=flag('l-ok','e-lok',ok?'':'Marque a caixa para receber o PDF.');
 if(!(a&&b&&c)){lead.querySelector('[aria-invalid=true]').focus();return}
 const btn=lead.querySelector('.send');btn.disabled=true;
 fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json','x-gnoske':'1'},body:JSON.stringify({name:nome,wa,email:document.getElementById('l-mail').value.trim(),consent:ok,site:document.getElementById('l-site').value})})
@@ -342,12 +365,28 @@ fetch('/api/feedback-public',{method:'POST',headers:{'content-type':'application
 .then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'Não deu certo. Tente de novo.');return j}))
 .then(()=>{okEl.textContent='Obrigado! Seu feedback chegou ao Sammy.';fb.reset();nota=0;drawRate()})
 .catch(er=>{okEl.textContent=er.message})});
+document.getElementById('ano').textContent=new Date().getFullYear();
+const show=id=>{document.getElementById(id).hidden=false;document.querySelectorAll(`a[href="#${id}"]`).forEach(a=>a.hidden=false)};
 /* dados reais do site: WhatsApp, textos, mural e manutenção */
 fetch('/api/public').then(r=>r.ok?r.json():null).then(p=>{if(!p)return;
- if(p.whatsapp){const href='https://wa.me/'+p.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(p.waMsg||'');document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.href=href)}
+ if(p.whatsapp){const href='https://wa.me/'+p.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(p.waMsg||'');document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.href=href);const d=p.whatsapp.replace(/^55/,'');document.querySelectorAll('[data-fone]').forEach(e=>e.textContent=`(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`)}
+ if(p.waMsg)document.getElementById('bolha').textContent='"'+p.waMsg+'"';
  if(p.heroText){const hp=document.querySelector('.hero p, header p');if(hp)hp.textContent=p.heroText}
  if(p.heroTitle){const h1=document.querySelector('h1');if(h1)h1.textContent=p.heroTitle}
- if(p.wall&&p.wall.length){document.getElementById('cards').innerHTML=p.wall.map(f=>`<article class="card"><div class="stars" role="img" aria-label="${f.stars} de 5 estrelas">${[1,2,3,4,5].map(k=>star(k<=f.stars)).join('')}</div><p style="margin:10px 0">"${escH(f.text)}"</p><span class="who">${escH(f.name)}${f.city?' · '+escH(f.city):''}</span>${f.reply?`<div class="reply">Sammy respondeu<p style="font-weight:400;margin-top:6px">${escH(f.reply)}</p></div>`:''}</article>`).join('');const nt=document.querySelector('#mural .note');if(nt)nt.remove()}
+ if(p.wall&&p.wall.length){document.getElementById('cards').innerHTML=p.wall.map(f=>`<article class="card"><div class="stars" role="img" aria-label="${f.stars} de 5 estrelas">${[1,2,3,4,5].map(k=>star(k<=f.stars)).join('')}</div><p style="margin:10px 0">"${escH(f.text)}"</p><span class="who">${escH(f.name)}${f.city?' · '+escH(f.city):''}</span>${f.reply?`<div class="reply">Sammy respondeu<p style="font-weight:400;margin-top:6px">${escH(f.reply)}</p></div>`:''}</article>`).join('');show('mural')}
+ if(p.photo){const f=document.getElementById('foto1');f.querySelector('svg').remove();f.insertAdjacentHTML('afterbegin',`<img src="${escH(p.photo)}" alt="Sammy">`)}
+ if(p.bio){document.getElementById('bio').textContent=p.bio;document.getElementById('facts').innerHTML=(p.facts||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,4).map(x=>`<span class="pill">${escH(x)}</span>`).join('');
+  const f=document.getElementById('foto2');if(p.photo2){f.innerHTML=`<img src="${escH(p.photo2)}" alt="Sammy em ação">`;f.hidden=false}else document.getElementById('sobre').classList.add('solo');show('sobre')}
+ if(p.pdf){document.querySelector('[data-pdf]').textContent='Você recebe o PDF na hora.';document.querySelector('#lead .send').textContent='Baixar o PDF'}
+ const https=u=>/^https:\/\//.test(u||'');
+ if(p.price||https(p.buyUrl)){const el=document.getElementById('preco');el.innerHTML=(p.price?`<div class="preco">${escH(p.price)}</div>`:'')+(p.priceNote?`<p>${escH(p.priceNote)}</p>`:'')+(https(p.buyUrl)?`<a class="btn gold" href="${escH(p.buyUrl)}" target="_blank" rel="noopener">Quero entrar agora</a>`:'');el.hidden=false}
+ if(p.price){const c=document.getElementById('curso-preco');c.textContent=p.price;c.hidden=false}
+ if(p.openSignup){document.getElementById('p2t').textContent='Entre na plataforma';document.getElementById('p2d').textContent='O acesso é liberado na hora, sem espera.';document.getElementById('faq-entrar').textContent='Toque em "Quero ser aluno" e crie a sua conta. O acesso é liberado na hora.'}
+ else if(https(p.buyUrl))document.getElementById('p2d').textContent='Pague pelo botão "Quero entrar agora" ou fale com o Sammy no WhatsApp.';
+ if(p.price)document.getElementById('faq-preco').textContent=p.price+(p.priceNote?'. '+p.priceNote:'')+'. Se preferir, fale com o Sammy no WhatsApp antes.';
+ const perfil=(v,base)=>{v=(v||'').trim();if(!v)return'';if(https(v))return v;v=v.replace(/^@/,'');return /^[\w.]+$/.test(v)?base+v:''};
+ document.getElementById('redes').innerHTML=[['Instagram',perfil(p.instagram,'https://www.instagram.com/')],['TikTok',perfil(p.tiktok,'https://www.tiktok.com/@')],['YouTube',https(p.youtube)?p.youtube:'']].filter(x=>x[1]).map(([n,u])=>`<a href="${escH(u)}" target="_blank" rel="noopener">${n}</a>`).join('')+(p.contactEmail?`<a href="mailto:${escH(p.contactEmail)}">${escH(p.contactEmail)}</a>`:'');
+ if(p.owner)document.getElementById('dono').textContent=' '+p.owner+'.';
  if(p.maintenance&&!(p.me&&p.me.role!=='aluno')){document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:Inter,sans-serif;background:#243A5A;color:#fff"><div><h1 style="font-family:Space Grotesk,sans-serif">Gnoske Educação</h1><p>O site está em manutenção e volta já. Enquanto isso, fale com o Sammy no WhatsApp.</p><p><a style="color:#DDBF78" href="https://wa.me/'+escH(p.whatsapp)+'">Abrir o WhatsApp</a></p></div></main>'}
 }).catch(()=>{});
 }

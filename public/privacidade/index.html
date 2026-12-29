@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade · Gnoske Educação</title>
+<meta name="description" content="Quais dados a Gnoske Educação guarda, para quê e como pedir para apagar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel.css">
+<style>.doc{max-width:760px;margin:0 auto;padding:28px 20px 72px;font-size:16px;line-height:1.65}.doc h1{font-size:32px;margin:0 0 6px}.doc h2{font-size:20px;margin:30px 0 8px}.doc p,.doc ul{margin:0 0 12px}.doc li{margin-bottom:6px}</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/"><span><b>GNOSKE</b><small>Educação</small></span></a></div></header>
+<main class="doc">
+<h1>Política de Privacidade</h1>
+<p class="hint">Atualizado em 29 de dezembro de 2026.</p>
+<p>Esta página explica quais dados a Gnoske Educação guarda, para que servem e como você pede para ver, corrigir ou apagar os seus. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+<h2>O que guardamos</h2>
+<ul>
+<li><b>Quem pede o PDF grátis:</b> nome, WhatsApp, a data do pedido e, se você informar, e-mail e o que estuda.</li>
+<li><b>Quem cria conta:</b> nome, e-mail e senha. A senha é guardada embaralhada, de um jeito que ninguém da equipe consegue ler.</li>
+<li><b>Quem estuda na plataforma:</b> aulas vistas, dúvidas enviadas e avaliações.</li>
+<li><b>Quem deixa um relato:</b> primeiro nome, cidade (se informar), nota e texto. O relato só aparece no site depois de aprovado.</li>
+</ul>
+<p>Não pedimos nem guardamos número de cartão. O pagamento acontece no site do serviço de pagamento, que tem a própria política.</p>
+<h2>Para que usamos</h2>
+<ul>
+<li>Enviar o PDF, o convite do grupo e novidades da LOGOS, com o seu consentimento.</li>
+<li>Dar acesso ao curso, mostrar o seu progresso e responder às suas dúvidas.</li>
+<li>Proteger a conta contra tentativas de invasão.</li>
+</ul>
+<p>Não vendemos os seus dados.</p>
+<h2>Com quem os dados passam</h2>
+<p>Usamos serviços de outras empresas para o site funcionar. Eles podem guardar dados fora do Brasil:</p>
+<ul>
+<li><b>Cloudflare:</b> hospeda o site e o banco de dados.</li>
+<li><b>WhatsApp (Meta):</b> quando você conversa com a gente ou entra no grupo. No grupo, os outros participantes veem o seu número.</li>
+<li><b>YouTube, Vimeo, Panda Video ou Bunny:</b> tocam os vídeos das aulas.</li>
+<li><b>Google Fonts:</b> entrega as letras usadas no site.</li>
+</ul>
+<h2>Cookies</h2>
+<p>O site usa um único cookie próprio, que mantém você conectado por até 30 dias depois de entrar na conta. Os players de vídeo podem usar cookies deles.</p>
+<h2>Por quanto tempo</h2>
+<p>Guardamos o contato até você pedir para sair, e a conta enquanto ela existir. Alguns registros podem ficar por mais tempo quando a lei exigir, como os de pagamento.</p>
+<h2>Seus direitos</h2>
+<p>Você pode pedir, sem custo, para saber quais dados temos, corrigir, receber uma cópia, apagar ou retirar o consentimento. Basta chamar no contato abaixo. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>Menores de idade</h2>
+<p>Quem tem menos de 18 anos deve usar o site com o conhecimento do pai, da mãe ou do responsável. Para menores de 12 anos, é o responsável quem deve preencher os dados e autorizar o uso.</p>
+<h2>Contato</h2>
+<p>WhatsApp: <a id="wa" href="https://wa.me/5588996341305">falar com a Gnoske Educação</a><span id="em"></span>.</p>
+<p id="ow" hidden></p>
+<p><a href="/">Voltar para o site</a> · <a href="/termos/">Termos de Uso</a></p>
+</main>
+<script>
+fetch('/api/public').then(r=>r.ok?r.json():null).then(p=>{if(!p)return;const $=i=>document.getElementById(i);
+if(p.whatsapp)$('wa').href='https://wa.me/'+p.whatsapp.replace(/\D/g,'');
+if(p.contactEmail)$('em').textContent=' · E-mail: '+p.contactEmail;
+if(p.owner){$('ow').textContent='Responsável: '+p.owner;$('ow').hidden=false}}).catch(()=>{});
+</script>
+</body>
+</html>
