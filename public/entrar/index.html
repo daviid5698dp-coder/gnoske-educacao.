@@ -49,6 +49,7 @@
 <label for="u-n">Seu nome</label><input id="u-n" autocomplete="name" maxlength="80" required>
 <label for="u-e">Seu e-mail</label><input id="u-e" type="email" autocomplete="email" maxlength="190" required>
 <label for="u-p">Crie uma senha (mínimo 8 caracteres)</label><input id="u-p" type="password" autocomplete="new-password" minlength="8" required>
+<label for="u-t" style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="u-t" type="checkbox" style="width:22px;min-height:22px;flex:none"><span>Li e aceito os <a href="/termos/" target="_blank">Termos de Uso</a> e a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
 <div class="err" id="u-err" role="alert"></div>
 <button class="btn" type="submit" style="width:100%;margin-top:16px">Criar minha conta</button>
 <p class="hint">O acesso às aulas é liberado depois da confirmação da inscrição.</p>
@@ -73,7 +74,7 @@ $('f-in').onsubmit = async (e) => { e.preventDefault(); const b = e.target.query
   try { const j = await post('auth/login', { email: $('i-e').value.trim(), password: $('i-p').value }); go(j.role); }
   catch (er) { $('i-err').textContent = er.message; b.disabled = false; } };
 $('f-up').onsubmit = async (e) => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('u-err').textContent = '';
-  try { const j = await post('auth/signup', { name: $('u-n').value.trim(), email: $('u-e').value.trim(), password: $('u-p').value }); go(j.role); }
+  try { const j = await post('auth/signup', { name: $('u-n').value.trim(), email: $('u-e').value.trim(), password: $('u-p').value, terms: $('u-t').checked }); go(j.role); }
   catch (er) { $('u-err').textContent = er.message; b.disabled = false; } };
 fetch('/api/me', { credentials: 'same-origin' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.me) go(j.me.role); }).catch(() => {});
 })();

@@ -104,7 +104,7 @@ async function waSendDoc(env, to, link, filename) {
   });
 }
 async function verifyMetaSignature(env, req, raw) {
-  if (!env.WA_APP_SECRET) return true;
+  if (!env.WA_APP_SECRET) return false; // sem o segredo não dá para saber se foi a Meta que chamou
   const sig = (req.headers.get('x-hub-signature-256') || '').replace(/^sha256=/, '');
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.WA_APP_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
@@ -174,7 +174,7 @@ async function stateFor(env, u) {
     out.people = (await db.prepare('SELECT id, name, email, role, status, created_at FROM users ORDER BY created_at DESC').all()).results;
     out.leads = (await db.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 5000').all()).results;
     out.feedback = (await db.prepare('SELECT * FROM feedback ORDER BY created_at DESC').all()).results;
-    out.bot = { ready: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_VERIFY_TOKEN) };
+    out.bot = { ready: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_VERIFY_TOKEN && env.WA_APP_SECRET) };
   }
   return out;
 }
@@ -205,7 +205,7 @@ export async function onRequest(ctx) {
       return err('Método não aceito.', 405);
     }
 
-    // Arquivos (PDFs). O PDF grátis do site é público; os das aulas pedem login.
+    // Arquivos (PDFs e fotos). As fotos e o PDF grátis do site são públicos; os das aulas pedem login.
     if (path.startsWith('files/') && method === 'GET') {
       const id = path.slice(6);
       const f = await env.DB.prepare('SELECT * FROM files WHERE id = ?').bind(id).first();
@@ -214,7 +214,7 @@ export async function onRequest(ctx) {
         const u = await currentUser(env, req);
         if (!u || (u.role === 'aluno' && u.status !== 'ativo')) return new Response('Entre na sua conta para baixar.', { status: 403 });
       }
-      return new Response(f.data, {
+      return new Response(new Uint8Array(f.data), { // o D1 devolve o arquivo como lista de números
         headers: {
           'content-type': f.mime,
           'content-disposition': `inline; filename="${f.name.replace(/[^\w.\- ]/g, '_')}"`,
@@ -235,7 +235,10 @@ export async function onRequest(ctx) {
       return json({
         whatsapp: s.whatsapp, waMsg: s.waMsg, heroTitle: s.heroTitle, heroText: s.heroText,
         instagram: s.instagram, tiktok: s.tiktok, youtube: s.youtube,
-        maintenance: s.maintenance === '1', group: s.group, pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', wall,
+        bio: s.bio || '', facts: s.facts || '', price: s.price || '', priceNote: s.priceNote || '', buyUrl: s.buyUrl || '',
+        owner: s.owner || '', contactEmail: s.contactEmail || '',
+        photo: s.photoId ? `/api/files/${s.photoId}` : '', photo2: s.photo2Id ? `/api/files/${s.photo2Id}` : '',
+        openSignup: s.signup === 'todos', maintenance: s.maintenance === '1', group: s.group, pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', wall,
         me: publicUser(u),
       });
     }
@@ -249,6 +252,8 @@ export async function onRequest(ctx) {
       if (!b.consent) return err('Marque a caixa para receber as mensagens.');
       const recent = await env.DB.prepare('SELECT id FROM leads WHERE wa = ? AND created_at > ?').bind(wa, new Date(Date.now() - 600e3).toISOString()).first();
       if (!recent) {
+        const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE created_at > ?').bind(new Date(Date.now() - 3600e3).toISOString()).first();
+        if (n.n >= 300) return err('Muitos pedidos agora. Tente de novo mais tarde ou chame no WhatsApp.', 429);
         await env.DB.prepare('INSERT INTO leads (id, name, wa, email, study, source, consent, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
           .bind(uid(), name, wa, email, study, 'Site', now()).run();
       }
@@ -276,6 +281,7 @@ export async function onRequest(ctx) {
       if (name.length < 2) return err('Escreva seu nome.');
       if (!emailOk(email)) return err('Esse e-mail parece incompleto.');
       if (pass.length < 8) return err('A senha precisa de pelo menos 8 caracteres.');
+      if (b.terms !== true) return err('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
       if (await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first()) return err('Já existe uma conta com esse e-mail. Toque em Entrar.');
       const first = !(await env.DB.prepare('SELECT id FROM users LIMIT 1').first());
       const s = await settingsMap(env);
@@ -326,7 +332,10 @@ export async function onRequest(ctx) {
       if (!sameText(cur.hash, u.pass_hash)) return err('A senha atual não confere.');
       if (String(body.password || '').length < 8) return err('A nova senha precisa de pelo menos 8 caracteres.');
       const { hash, salt } = await hashPass(String(body.password));
-      await env.DB.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').bind(hash, salt, u.id).run();
+      await env.DB.batch([
+        env.DB.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').bind(hash, salt, u.id),
+        env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(u.id, await sha256(getCookie(req, 'gs'))), // sai dos outros aparelhos
+      ]);
       return json({ ok: true });
     }
     if (path === 'me/seen' && method === 'POST') {
@@ -371,14 +380,16 @@ export async function onRequest(ctx) {
       if (!isStaff) return err('Sem permissão.', 403);
       const buf = await req.arrayBuffer();
       if (!buf.byteLength) return err('Arquivo vazio.');
-      if (buf.byteLength > MAX_FILE) return err('O PDF passa de 1,9 MB. Diminua o arquivo e tente de novo.');
-      const head = new Uint8Array(buf.slice(0, 5));
-      if (String.fromCharCode(...head) !== '%PDF-') return err('Envie um arquivo PDF.');
+      if (buf.byteLength > MAX_FILE) return err('O arquivo passa de 1,9 MB. Diminua e tente de novo.');
+      const head = String.fromCharCode(...new Uint8Array(buf.slice(0, 12)));
+      const mime = head.startsWith('%PDF-') ? 'application/pdf' : head.startsWith('\xff\xd8\xff') ? 'image/jpeg'
+        : head.startsWith('\x89PNG') ? 'image/png' : head.startsWith('RIFF') && head.slice(8) === 'WEBP' ? 'image/webp' : '';
+      if (!mime || (mime !== 'application/pdf' && !isAdmin)) return err(isAdmin ? 'Envie um PDF ou uma foto (JPG, PNG ou WebP).' : 'Envie um arquivo PDF.');
       const name = clip(decodeURIComponent(req.headers.get('x-file-name') || 'arquivo.pdf'), 120) || 'arquivo.pdf';
       const pub = isAdmin && url.searchParams.get('public') === '1' ? 1 : 0;
       const id = uid();
       await env.DB.prepare('INSERT INTO files (id, name, mime, size, data, public, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, name, 'application/pdf', buf.byteLength, buf, pub, now()).run();
+        .bind(id, name, mime, buf.byteLength, buf, pub, now()).run();
       return json({ ok: true, id, name });
     }
 
@@ -507,13 +518,16 @@ export async function onRequest(ctx) {
           env.DB.prepare('DELETE FROM users WHERE id = ?').bind(t.id),
           env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(t.id),
           env.DB.prepare('DELETE FROM progress WHERE user_id = ?').bind(t.id),
+          env.DB.prepare('DELETE FROM questions WHERE user_id = ?').bind(t.id),
+          env.DB.prepare('DELETE FROM feedback WHERE user_id = ?').bind(t.id),
         ]);
         return json({ ok: true });
       }
     }
 
     if (path === 'settings' && method === 'PUT') {
-      const allowed = { whatsapp: 15, waMsg: 300, heroTitle: 120, heroText: 300, instagram: 80, tiktok: 80, youtube: 200, signup: 10, group: 200, pdfId: 40, pdfName: 120, maintenance: 1 };
+      const allowed = { whatsapp: 15, waMsg: 300, heroTitle: 120, heroText: 300, instagram: 80, tiktok: 80, youtube: 200, signup: 10, group: 200, pdfId: 40, pdfName: 120, maintenance: 1,
+        bio: 1500, facts: 200, price: 60, priceNote: 160, buyUrl: 300, owner: 260, contactEmail: 190, photoId: 40, photo2Id: 40 };
       const stmts = [];
       for (const [k, n] of Object.entries(allowed)) {
         if (!(k in body)) continue;
@@ -521,11 +535,13 @@ export async function onRequest(ctx) {
         if (k === 'whatsapp') { v = digits(v); if (v.length < 12) return err('Use DDI 55 + DDD + número, como 5588999999999.'); }
         if (k === 'group' && v && !/^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(v)) return err('O link do grupo começa com https://chat.whatsapp.com/');
         if (k === 'youtube' && v && !/^https:\/\//.test(v)) return err('O link do YouTube começa com https://');
+        if (k === 'buyUrl' && v && !/^https:\/\//.test(v)) return err('O link de pagamento começa com https://');
+        if (k === 'contactEmail' && v && !emailOk(v)) return err('O e-mail de contato parece incompleto.');
         if (k === 'signup' && !['pagos', 'todos'].includes(v)) continue;
         if (k === 'maintenance') v = body[k] ? '1' : '0';
-        if (k === 'pdfId' && v) {
+        if (['pdfId', 'photoId', 'photo2Id'].includes(k) && v) {
           const f = await env.DB.prepare('SELECT id FROM files WHERE id = ?').bind(v).first();
-          if (!f) return err('PDF não encontrado.');
+          if (!f) return err('Arquivo não encontrado.');
           await env.DB.prepare('UPDATE files SET public = 1 WHERE id = ?').bind(v).run();
         }
         stmts.push(env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(k, v));

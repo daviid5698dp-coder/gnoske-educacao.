@@ -20,7 +20,7 @@ const waLink = (w) => { const d = String(w).replace(/\D/g, ''); return 'https://
 async function api(method, path, body, file, query = '') {
   const headers = { 'x-gnoske': '1' };
   let payload;
-  if (file) { headers['content-type'] = 'application/pdf'; headers['x-file-name'] = encodeURIComponent(file.name); payload = file; }
+  if (file) { headers['content-type'] = file.type || 'application/pdf'; headers['x-file-name'] = encodeURIComponent(file.name); payload = file; }
   else if (body !== undefined) { headers['content-type'] = 'application/json'; payload = JSON.stringify(body); }
   const r = await fetch('/api/' + path + query, { method, headers, body: payload, credentials: 'same-origin' });
   const j = await r.json().catch(() => ({}));
@@ -79,7 +79,7 @@ const MENUS = {
   aluno: [['inicio','Início','home'],['curso','Meu curso','book'],['aovivo','Ao vivo','live'],['avisos','Avisos','bell'],['avaliar','Avaliar','star']],
 };
 const BNAV = { admin: [['inicio','Início','home'],['cursos','Cursos','book'],['lancar','Lançar','up'],['inscritos','Inscritos','inbox'],['mais','Mais','more']] };
-const short = { 'Visão geral': 'Início', 'Cursos e aulas': 'Cursos', 'Lançar vídeo': 'Lançar', 'Minhas aulas': 'Aulas', 'Meu curso': 'Curso', 'Nova aula': 'Nova' };
+const short = { 'Visão geral': 'Início', 'Cursos e aulas': 'Cursos', 'Lançar vídeo': 'Lançar', 'Minhas aulas': 'Aulas', 'Meu curso': 'Curso', 'Nova aula': 'Nova', 'Ao vivo': 'Ao vivo' };
 const pubL = () => S.lessons.filter((l) => l.status === 'publicado');
 const novas = () => ROLE === 'aluno' ? pubL().filter((l) => (l.pubAt || l.at) > (S.seenAt || '')) : [];
 const counts = () => ({
@@ -210,12 +210,23 @@ const A = {
       `<form id="fs" class="grid g2" novalidate><div class="card"><h2>Página inicial</h2>
   <label for="s-ht">Título principal (vazio = "Aprenda a aprender.")</label><input id="s-ht" maxlength="120" value="${esc(s.heroTitle)}">
   <label for="s-hx">Texto abaixo do título (vazio = texto padrão)</label><textarea id="s-hx" rows="3" maxlength="300">${esc(s.heroText)}</textarea>
+  <h2 style="margin-top:20px">Quem é o Sammy</h2>
+  <label for="s-bio">História (vazio = a seção não aparece no site)</label><textarea id="s-bio" rows="5" maxlength="1500" placeholder="Como começou, por que criou a LOGOS...">${esc(s.bio)}</textarea>
+  <label for="s-fc">Destaques, separados por vírgula (até 4)</label><input id="s-fc" maxlength="200" value="${esc(s.facts)}" placeholder="Cidade, anos de experiência, formação">
+  ${photoField('s-f1', 'Foto de rosto (topo do site)', s.photoId)}
+  ${photoField('s-f2', 'Foto em ação (Quem é o Sammy)', s.photo2Id)}
+  <h2 style="margin-top:20px">Preço e compra</h2>
+  <label for="s-pr">Preço (vazio = "o valor é passado no WhatsApp")</label><input id="s-pr" maxlength="60" value="${esc(s.price)}" placeholder="Ex.: R$ 000 no Pix">
+  <label for="s-pn">Detalhe do preço (opcional)</label><input id="s-pn" maxlength="160" value="${esc(s.priceNote)}" placeholder="Ex.: ou parcelado no cartão">
+  <label for="s-bu">Link de pagamento (Asaas, Mercado Pago, Kiwify...)</label><input id="s-bu" maxlength="300" value="${esc(s.buyUrl)}" placeholder="https://"><div class="hint">Com o link, aparece o botão "Quero entrar agora". Depois do pagamento, libere a pessoa em Pessoas.</div>
   <h2 style="margin-top:20px">Contato e redes</h2>
   <label for="s-wa">WhatsApp (com DDI e DDD, só números)</label><input id="s-wa" inputmode="numeric" value="${esc(s.whatsapp)}"><div class="err" id="s-wae"></div>
   <label for="s-wm">Mensagem pronta do WhatsApp</label><textarea id="s-wm" rows="2" maxlength="300">${esc(s.waMsg)}</textarea>
   <label for="s-ig">Instagram (@)</label><input id="s-ig" value="${esc(s.instagram)}" placeholder="@gnoske">
   <label for="s-tk">TikTok (@)</label><input id="s-tk" value="${esc(s.tiktok)}">
   <label for="s-yt">YouTube (link do canal)</label><input id="s-yt" value="${esc(s.youtube)}" placeholder="https://youtube.com/@...">
+  <label for="s-em">E-mail de contato (opcional)</label><input id="s-em" type="email" maxlength="190" value="${esc(s.contactEmail)}">
+  <label for="s-ow">Responsável: nome, CPF ou CNPJ e endereço</label><input id="s-ow" maxlength="260" value="${esc(s.owner)}"><div class="hint">É público: aparece no rodapé, nos Termos e na Privacidade. Site que vende precisa mostrar esses dados (Decreto 7.962/2013).</div>
   <h2 style="margin-top:20px">PDF grátis e grupo</h2>
   <label for="s-gr">Link de convite do grupo do WhatsApp</label><input id="s-gr" value="${esc(s.group)}" placeholder="https://chat.whatsapp.com/..."><div class="err" id="s-gre"></div>
   <label for="s-pdf">PDF grátis (até 1,9 MB)</label><input id="s-pdf" type="file" accept="application/pdf"><div class="hint">Arquivo atual: ${s.pdfId ? `<a href="/api/files/${esc(s.pdfId)}" target="_blank" rel="noopener">${esc(s.pdfName || 'PDF')}</a>` : 'nenhum'}</div></div>
@@ -226,6 +237,20 @@ const A = {
   <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn" type="submit">Salvar ajustes</button></div></div></form>`;
   },
 };
+const photoField = (id, label, cur) => `<label for="${id}">${label}</label>${cur ? `<img src="/api/files/${esc(cur)}" alt="Foto atual" style="display:block;height:96px;border-radius:12px;margin-bottom:8px">` : ''}<input id="${id}" type="file" accept="image/*">${cur ? `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="${id}-x" style="width:22px;min-height:22px;flex:none">Tirar esta foto do site</label>` : ''}`;
+// Diminui a foto do celular antes de enviar (e tira dados como a localização).
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url;
+    await im.decode().catch(() => { throw new Error('Não consegui abrir essa foto. Tente uma em JPG ou PNG.'); });
+    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.84));
+    return new File([b], 'foto.jpg', { type: 'image/jpeg' });
+  } finally { URL.revokeObjectURL(url); }
+}
 function lessonRow(l) {
   const canEdit = S.me.role === 'admin' || l.authorId === S.me.id;
   return `<div class="row"><span class="ic">${I('play')}</span><div class="grow"><div class="t">${esc(l.title)}</div><div class="d">${{ youtube: 'YouTube', vimeo: 'Vimeo', panda: 'Panda Video', bunny: 'Bunny' }[l.src] || ''} · ${l.min ? l.min + ' min · ' : ''}${esc(l.by)}${l.pdf ? ' · PDF anexado' : ''}</div></div>${canEdit ? `<button class="sw" role="switch" aria-checked="${l.status === 'publicado'}" aria-label="Aula no ar" data-pub="${l.id}"></button><button class="btn sm danger" data-del="${l.id}">Apagar</button>` : `<span class="chip ${l.status === 'publicado' ? 'ok' : ''}">${l.status === 'publicado' ? 'No ar' : 'Rascunho'}</span>`}</div>`;
@@ -321,7 +346,7 @@ const AL = {
 
 /* ---------- render e eventos ---------- */
 const VIEWS = { admin: A, professor: P, aluno: AL };
-const DD = `<div class="dd-foot" aria-label="Faz parte da DD"><span class="dd-mark" title="O símbolo da DD entra aqui">DD</span><span>Faz parte da <b>DD</b></span></div>`;
+const DD = `<div class="dd-foot" aria-label="Faz parte da DD"><span class="dd-mark">DD</span><span>Faz parte da <b>DD</b></span></div>`;
 function route() {
   const h = location.hash.slice(1).replace(/^(admin|professor|aluno)-/, '');
   const m = h.match(/^([a-z]+)(?:-(\w+))?$/);
@@ -354,10 +379,16 @@ function bindSite() {
     const g = v('#s-gr').trim();
     f.querySelector('#s-gre').textContent = g && !/^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(g) ? 'O link do grupo começa com https://chat.whatsapp.com/' : '';
     if (n.length < 12 || f.querySelector('#s-gre').textContent) return;
-    const body = { heroTitle: v('#s-ht'), heroText: v('#s-hx'), whatsapp: n, waMsg: v('#s-wm'), instagram: v('#s-ig'), tiktok: v('#s-tk'), youtube: v('#s-yt').trim(), signup: v('#s-su'), group: g };
+    const body = { heroTitle: v('#s-ht'), heroText: v('#s-hx'), whatsapp: n, waMsg: v('#s-wm'), instagram: v('#s-ig'), tiktok: v('#s-tk'), youtube: v('#s-yt').trim(), signup: v('#s-su'), group: g,
+      bio: v('#s-bio'), facts: v('#s-fc'), price: v('#s-pr'), priceNote: v('#s-pn'), buyUrl: v('#s-bu').trim(), contactEmail: v('#s-em').trim(), owner: v('#s-ow') };
     await act(async () => {
       const pdf = f.querySelector('#s-pdf').files[0];
       if (pdf) { const r = await api('POST', 'files', undefined, pdf, '?public=1'); body.pdfId = r.id; body.pdfName = r.name; }
+      for (const [id, key] of [['#s-f1', 'photoId'], ['#s-f2', 'photo2Id']]) {
+        const ft = f.querySelector(id).files[0];
+        if (ft) body[key] = (await api('POST', 'files', undefined, await shrink(ft), '?public=1')).id;
+        else if (f.querySelector(id + '-x')?.checked) body[key] = '';
+      }
       await api('PUT', 'settings', body);
     }, 'Ajustes salvos.');
   });
@@ -395,7 +426,7 @@ document.addEventListener('click', (e) => {
   else if (d.dlive) confirmBox('Cancelar este aulão?', 'Cancelar aulão', () => act(() => api('DELETE', 'lives/' + d.dlive), 'Aulão cancelado.'));
   else if (d.ptab) { UI.ptab = d.ptab; render(); }
   else if (d.stOf) act(() => api('PUT', 'users/' + d.stOf, { status: d.v }), d.v === 'ativo' ? 'Acesso liberado.' : 'Pessoa bloqueada.');
-  else if (d.delUser) confirmBox('Apagar esta pessoa? Ela perde o acesso e o progresso.', 'Apagar', () => act(() => api('DELETE', 'users/' + d.delUser), 'Pessoa apagada.'));
+  else if (d.delUser) confirmBox('Apagar esta pessoa? Somem também o progresso, as dúvidas e os relatos dela.', 'Apagar', () => act(() => api('DELETE', 'users/' + d.delUser), 'Pessoa apagada.'));
   else if (d.passOf) formBox('Definir nova senha', `<label for="np">Nova senha (mínimo 8 caracteres)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><p class="hint">Passe a senha para a pessoa por um canal seguro. Ela pode trocar depois em "Trocar senha".</p>`, 'Salvar senha', (l) => api('PUT', 'users/' + d.passOf, { password: l.querySelector('#np').value }).then(() => toast('Senha trocada.')));
   else if (d.wall) { const f = S.feedback.find((x) => x.id === d.wall); act(() => api('PUT', 'feedback/' + f.id, { wall: !f.wall }), !f.wall ? 'No mural do site.' : 'Fora do mural.'); }
   else if (d.delFb) confirmBox('Apagar este relato?', 'Apagar', () => act(() => api('DELETE', 'feedback/' + d.delFb), 'Relato apagado.'));
