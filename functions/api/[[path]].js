@@ -1,6 +1,8 @@
 // API da Gnoske Educação: roda no Cloudflare Pages Functions com o banco D1 (binding DB).
 // Rotas: /api/...  Papéis: admin, professor, aluno.
 
+import { ensureSchema } from '../../lib/schema.js';
+
 const SESSION_DAYS = 30;
 const MAX_FILE = 1_900_000; // D1 guarda até ~2 MB por linha
 const MODULES = 8;
@@ -86,7 +88,57 @@ async function settingsMap(env) {
   return Object.fromEntries(results.map((r) => [r.key, r.value]));
 }
 
+const firstName = (n) => String(n || '').trim().split(/\s+/)[0];
+/* aula grátis: o vídeo configurado em Site e ajustes (só sai depois da inscrição) */
+function freeLesson(s) {
+  const v = parseVideo(s.freeVideo);
+  if (!v) return null;
+  const embed = v.src === 'youtube' ? `https://www.youtube-nocookie.com/embed/${v.vid}?rel=0` : v.src === 'vimeo' ? `https://player.vimeo.com/video/${v.vid}` : v.full;
+  const link = v.src === 'youtube' ? `https://youtu.be/${v.vid}` : v.src === 'vimeo' ? `https://vimeo.com/${v.vid}` : v.full;
+  return { title: s.freeTitle || 'Aula grátis', embed, link };
+}
+const waLink = (s, text) => `https://wa.me/${digits(s.whatsapp)}?text=${encodeURIComponent(text)}`;
+const LEAD_MSG = 'Oi, Sammy! Eu sou {nome} e acabei de fazer a inscrição grátis no site da Gnoske.';
+
+/* ---------------- e-mail para o professor (Resend) ---------------- */
+async function sendMail(env, { to, subject, text, replyTo }) {
+  if (!env.RESEND_API_KEY) return 'Falta a chave RESEND_API_KEY no Cloudflare.';
+  if (!to) return 'Falta o e-mail que recebe as inscrições.';
+  let error = '';
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'Gnoske Educação <onboarding@resend.dev>', to: [to], subject: subject.replace(/[\r\n]+/g, ' ').slice(0, 180), text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    });
+    if (!r.ok) error = `O serviço de e-mail recusou (${r.status}): ${clip((await r.json().catch(() => ({}))).message, 200)}`;
+  } catch { error = 'O serviço de e-mail não respondeu.'; }
+  // guarda o resultado para aparecer no painel
+  await env.DB.prepare('INSERT INTO settings (key, value) VALUES (\'mailError\', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(error).run();
+  return error;
+}
+
 /* ---------------- WhatsApp (API oficial da Meta) ---------------- */
+// Primeira mensagem para quem se inscreveu: a Meta só aceita um modelo aprovado, com o nome em {{1}}.
+async function waWelcome(env, wa, name) {
+  if (!env.WA_TOKEN || !env.WA_PHONE_ID || !env.WA_TEMPLATE) return;
+  const to = wa.startsWith('55') && wa.length >= 12 ? wa : '55' + wa;
+  const r = await fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.WA_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: {
+      name: env.WA_TEMPLATE, language: { code: env.WA_TEMPLATE_LANG || 'pt_BR' },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: firstName(name) }] }],
+    } }),
+  });
+  if (!r.ok) console.error('whatsapp modelo', r.status, await r.text());
+}
+// Acha a inscrição pelo número: compara DDD e os 8 últimos, porque o nono dígito e o 55 podem faltar.
+async function leadByWa(env, wa) {
+  const ddd = (n) => (n.startsWith('55') && n.length >= 12 ? n.slice(2) : n).slice(0, 2);
+  const { results } = await env.DB.prepare('SELECT name, wa FROM leads WHERE substr(wa, -8) = ? ORDER BY created_at DESC LIMIT 10').bind(wa.slice(-8)).all();
+  return results.find((l) => ddd(l.wa) === ddd(wa)) || null;
+}
 async function waSend(env, to, body) {
   if (!env.WA_TOKEN || !env.WA_PHONE_ID) return;
   await fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
@@ -117,7 +169,20 @@ async function botStep(env, origin, wa, text) {
   let step = st.step;
   const out = [];
   const s = await settingsMap(env);
-  if (step === 0 || step === 4) {
+  const known = step === 0 ? await leadByWa(env, wa) : null;
+  const aula = freeLesson(s);
+  if (known) { // já se inscreveu no site: chama pelo nome e não pergunta tudo de novo
+    out.push(`Oi, ${firstName(known.name)}! Aqui é o robô da Gnoske Educação. Que bom ter você por aqui.`);
+    if (aula) out.push(`Esta é a sua aula grátis: ${aula.link}`);
+    if (s.pdfId) out.push({ doc: `${origin}/api/files/${s.pdfId}`, name: s.pdfName || 'pdf-gratis.pdf' });
+    if (s.group) out.push(`E este é o grupo da LOGOS: ${s.group}`);
+    out.push(`Gostou e quer o curso completo? Faça a inscrição aqui: ${origin}/inscricao/\nSe tiver dúvida, escreva que o Sammy te responde.`);
+    step = 4;
+  } else if ((step === 0 || step === 4) && /pre[cç]o|valor|quanto custa/i.test(t)) {
+    out.push(s.price ? `O curso LOGOS custa ${s.price}${s.priceNote ? '. ' + s.priceNote : ''}. Inscrição: ${origin}/inscricao/` : 'O Sammy te passa o valor por aqui.');
+  } else if ((step === 0 || step === 4) && /inscri|inscrev|matr[ií]cul/i.test(t)) {
+    out.push(`A inscrição no curso LOGOS é por aqui: ${origin}/inscricao/`);
+  } else if (step === 0 || step === 4) {
     if (/^(s|sim)$|pdf|quero/i.test(t)) { out.push('Ótimo! Qual é o seu nome?'); step = 1; }
     else if (step === 0) { out.push('Oi! Aqui é a Gnoske Educação. Quer receber o PDF grátis com os erros que podem estar travando o seu estudo? Responda SIM para começar. Se for outro assunto, o Sammy te responde pessoalmente por aqui.'); }
     else { return; } // conversa já concluída: deixa o Sammy responder
@@ -134,6 +199,7 @@ async function botStep(env, origin, wa, text) {
         .bind(uid(), data.name || 'Sem nome', wa, data.email, data.study || '', 'Robô do WhatsApp', now()).run();
       if (s.pdfId) out.push({ doc: `${origin}/api/files/${s.pdfId}`, name: s.pdfName || 'pdf-gratis.pdf' });
       out.push(s.pdfId ? 'Prontinho! Aqui está o seu PDF.' : 'Prontinho! O PDF chega aqui assim que estiver pronto.');
+      if (aula) out.push(`Esta é a sua aula grátis: ${aula.link}`);
       out.push(s.group ? `E este é o link para entrar no grupo da LOGOS: ${s.group}` : 'O link do grupo da LOGOS chega aqui assim que estiver pronto.');
       step = 4;
     }
@@ -145,6 +211,8 @@ async function botStep(env, origin, wa, text) {
     else await waSendDoc(env, wa, m.doc, m.name);
   }
 }
+
+const ENROLL = 'Inscrição no curso';
 
 /* ---------------- dados por papel ---------------- */
 async function stateFor(env, u) {
@@ -162,7 +230,10 @@ async function stateFor(env, u) {
   };
   if (u.role === 'aluno') {
     out.seenAt = u.seen_at;
-    if (u.status !== 'ativo') { out.lessons = []; out.lives = []; out.progress = {}; out.questions = []; out.myFeedback = null; return out; }
+    if (u.status !== 'ativo') {
+      out.enrolled = !!(await db.prepare('SELECT id FROM leads WHERE email = ? AND source = ?').bind(u.email, ENROLL).first());
+      out.buyUrl = s.buyUrl || ''; out.lessons = []; out.lives = []; out.progress = {}; out.questions = []; out.myFeedback = null; return out;
+    }
     out.progress = Object.fromEntries((await db.prepare('SELECT lesson_id, state FROM progress WHERE user_id = ?').bind(u.id).all()).results.map((r) => [r.lesson_id, r.state]));
     out.questions = (await db.prepare('SELECT * FROM questions WHERE user_id = ? ORDER BY created_at DESC').bind(u.id).all()).results;
     out.myFeedback = await db.prepare('SELECT * FROM feedback WHERE user_id = ?').bind(u.id).first();
@@ -174,6 +245,7 @@ async function stateFor(env, u) {
     out.people = (await db.prepare('SELECT id, name, email, role, status, created_at FROM users ORDER BY created_at DESC').all()).results;
     out.leads = (await db.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 5000').all()).results;
     out.feedback = (await db.prepare('SELECT * FROM feedback ORDER BY created_at DESC').all()).results;
+    out.mail = { ready: !!env.RESEND_API_KEY, error: s.mailError || '' };
     out.bot = { ready: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_VERIFY_TOKEN && env.WA_APP_SECRET) };
   }
   return out;
@@ -187,6 +259,7 @@ export async function onRequest(ctx) {
   const method = req.method;
   const url = new URL(req.url);
   try {
+    await ensureSchema(env.DB);
     // WhatsApp webhook (a Meta chama sem cookie)
     if (path === 'whatsapp') {
       if (method === 'GET') {
@@ -238,7 +311,7 @@ export async function onRequest(ctx) {
         bio: s.bio || '', facts: s.facts || '', price: s.price || '', priceNote: s.priceNote || '', buyUrl: s.buyUrl || '',
         owner: s.owner || '', contactEmail: s.contactEmail || '',
         photo: s.photoId ? `/api/files/${s.photoId}` : '', photo2: s.photo2Id ? `/api/files/${s.photo2Id}` : '',
-        openSignup: s.signup === 'todos', maintenance: s.maintenance === '1', group: s.group, pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', wall,
+        openSignup: s.signup === 'todos', maintenance: s.maintenance === '1', freeLesson: !!parseVideo(s.freeVideo), pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', wall,
         me: publicUser(u),
       });
     }
@@ -248,7 +321,7 @@ export async function onRequest(ctx) {
       const name = clip(b.name, 80), wa = digits(b.wa).slice(0, 15), email = clip(b.email, 190), study = clip(b.study, 120);
       if (name.length < 2) return err('Escreva seu nome.');
       if (wa.length < 10) return err('Escreva o WhatsApp com DDD.');
-      if (email && !emailOk(email)) return err('Esse e-mail parece incompleto.');
+      if (!emailOk(email)) return err('Escreva um e-mail completo, como nome@email.com.');
       if (!b.consent) return err('Marque a caixa para receber as mensagens.');
       const recent = await env.DB.prepare('SELECT id FROM leads WHERE wa = ? AND created_at > ?').bind(wa, new Date(Date.now() - 600e3).toISOString()).first();
       if (!recent) {
@@ -256,9 +329,49 @@ export async function onRequest(ctx) {
         if (n.n >= 300) return err('Muitos pedidos agora. Tente de novo mais tarde ou chame no WhatsApp.', 429);
         await env.DB.prepare('INSERT INTO leads (id, name, wa, email, study, source, consent, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
           .bind(uid(), name, wa, email, study, 'Site', now()).run();
+        if (n.n < 60) ctx.waitUntil(waWelcome(env, wa, name).catch((e) => console.error('whatsapp', e))); // cada modelo pode ser cobrado pela Meta
       }
       const s = await settingsMap(env);
-      return json({ ok: true, pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', group: s.group || '' });
+      return json({ ok: true, lesson: freeLesson(s), pdf: s.pdfId ? `/api/files/${s.pdfId}` : '', group: s.group || '', wa: waLink(s, (s.waLeadMsg || LEAD_MSG).replaceAll('{nome}', name)) });
+    }
+
+    // Inscrição completa no curso: cria a conta, guarda os dados e avisa o professor por e-mail.
+    if (path === 'enroll' && method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      if (b.site) return json({ ok: true });
+      let u = await currentUser(env, req);
+      if (u && u.role !== 'aluno') return err('Você está na conta de ' + u.role + '. Saia dela para testar a inscrição de aluno.');
+      if (u && u.status === 'bloqueado') return err('Conta bloqueada.', 403);
+      const name = clip(b.name, 80), wa = digits(b.wa).slice(0, 15), pass = String(b.password || '');
+      const email = u ? u.email : clip(b.email, 190).toLowerCase();
+      const study = [clip(b.study, 80), clip(b.goal, 120)].filter(Boolean).join(' · ');
+      if (name.length < 2) return err('Escreva seu nome.');
+      if (!emailOk(email)) return err('Escreva um e-mail completo, como nome@email.com.');
+      if (wa.length < 10) return err('Escreva o WhatsApp com DDD.');
+      if (!u && pass.length < 8) return err('A senha precisa de pelo menos 8 caracteres.');
+      if (b.terms !== true) return err('Para se inscrever, aceite os Termos de Uso e a Política de Privacidade.');
+      const s = await settingsMap(env);
+      const headers = {};
+      if (!(await env.DB.prepare('SELECT id FROM leads WHERE email = ? AND source = ?').bind(email, ENROLL).first()) || !u) {
+        const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE source = ? AND created_at > ?').bind(ENROLL, new Date(Date.now() - 3600e3).toISOString()).first();
+        if (n.n >= 60) return err('Muitas inscrições agora. Tente de novo mais tarde ou chame no WhatsApp.', 429);
+        if (!u) {
+          if (!(await env.DB.prepare('SELECT id FROM users LIMIT 1').first())) return err('As inscrições ainda não abriram. Chame no WhatsApp.', 503); // a primeira conta é a do admin
+          if (await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first()) return json({ error: 'Já existe uma conta com esse e-mail. Entre nela para continuar.', login: true }, 409);
+          const { hash, salt } = await hashPass(pass);
+          u = { id: uid(), email, status: s.signup === 'todos' ? 'ativo' : 'pendente' };
+          await env.DB.prepare("INSERT INTO users (id, name, email, pass_hash, salt, role, status, seen_at, created_at) VALUES (?, ?, ?, ?, ?, 'aluno', ?, ?, ?)")
+            .bind(u.id, name, email, hash, salt, u.status, now(), now()).run();
+          headers['set-cookie'] = await newSession(env, u.id);
+        }
+        await env.DB.prepare('INSERT INTO leads (id, name, wa, email, study, source, consent, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
+          .bind(uid(), name, wa, email, study, ENROLL, now()).run();
+        const text = `Nova inscrição no curso LOGOS pelo site.\n\nNome: ${name}\nWhatsApp: ${wa}\nE-mail: ${email}\nEstuda e quer melhorar: ${study || 'não informou'}\n\n`
+          + (u.status === 'ativo' ? 'O acesso às aulas já foi liberado.' : 'Depois de confirmar o pagamento, o admin libera o acesso em Pessoas.') + `\n${url.origin}/entrar/`;
+        ctx.waitUntil(sendMail(env, { to: s.notifyEmail, subject: `Nova inscrição na LOGOS: ${name}`, text, replyTo: email }).then((e) => e && console.error('email', e)));
+      }
+      return json({ ok: true, active: u.status === 'ativo', price: s.price || '', priceNote: s.priceNote || '', buyUrl: s.buyUrl || '',
+        wa: waLink(s, `Oi, Sammy! Eu sou ${name} e fiz a minha inscrição no curso LOGOS pelo site.`) }, 200, headers);
     }
 
     if (path === 'feedback-public' && method === 'POST') {
@@ -525,9 +638,15 @@ export async function onRequest(ctx) {
       }
     }
 
+    if (path === 'mail-test' && method === 'POST') {
+      const s = await settingsMap(env);
+      const e = await sendMail(env, { to: s.notifyEmail, subject: 'Teste do site da Gnoske', text: 'Se você recebeu este e-mail, os avisos de inscrição estão funcionando.' });
+      return e ? err(e) : json({ ok: true });
+    }
+
     if (path === 'settings' && method === 'PUT') {
       const allowed = { whatsapp: 15, waMsg: 300, heroTitle: 120, heroText: 300, instagram: 80, tiktok: 80, youtube: 200, signup: 10, group: 200, pdfId: 40, pdfName: 120, maintenance: 1,
-        bio: 1500, facts: 200, price: 60, priceNote: 160, buyUrl: 300, owner: 260, contactEmail: 190, photoId: 40, photo2Id: 40 };
+        bio: 1500, facts: 200, price: 60, priceNote: 160, buyUrl: 300, owner: 260, contactEmail: 190, photoId: 40, photo2Id: 40, freeTitle: 120, freeVideo: 1500, notifyEmail: 190, waLeadMsg: 300 };
       const stmts = [];
       for (const [k, n] of Object.entries(allowed)) {
         if (!(k in body)) continue;
@@ -537,6 +656,8 @@ export async function onRequest(ctx) {
         if (k === 'youtube' && v && !/^https:\/\//.test(v)) return err('O link do YouTube começa com https://');
         if (k === 'buyUrl' && v && !/^https:\/\//.test(v)) return err('O link de pagamento começa com https://');
         if (k === 'contactEmail' && v && !emailOk(v)) return err('O e-mail de contato parece incompleto.');
+        if (k === 'notifyEmail' && v && !emailOk(v)) return err('O e-mail que recebe as inscrições parece incompleto.');
+        if (k === 'freeVideo' && v && !parseVideo(v)) return err('Não reconheci o vídeo da aula grátis. Use YouTube, Vimeo, Panda Video ou Bunny.');
         if (k === 'signup' && !['pagos', 'todos'].includes(v)) continue;
         if (k === 'maintenance') v = body[k] ? '1' : '0';
         if (['pdfId', 'photoId', 'photo2Id'].includes(k) && v) {
