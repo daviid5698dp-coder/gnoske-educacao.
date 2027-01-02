@@ -7,13 +7,13 @@ Site público (`/`), página de entrar (`/entrar/`) e três painéis separados:
 - `/professor/`: lançar aulas colando o link do YouTube, aulões e dúvidas.
 - `/aluno/`: curso, aulas vistas e pendentes, avisos, aulões, dúvidas e avaliação.
 
-Tudo roda grátis no Cloudflare Pages, com o banco D1 `gnoske-db` (ligado pelo `wrangler.toml`).
+Tudo roda grátis no Cloudflare Workers (com os arquivos de `public`), com o banco D1 `gnoske-db` (ligado pelo `wrangler.toml`). A entrada é `src/worker.js`, que manda `/api/*` para `functions/api`.
 
 ## Como colocar no ar
 
-1. Cloudflare › Workers & Pages › Create › Pages › Import an existing Git repository.
-2. Escolha este repositório. Framework: None. Build command: vazio. Output directory: `public`.
-3. Save and Deploy.
+1. Cloudflare › Workers & Pages › Create › Import a repository (Workers).
+2. Escolha este repositório. Build command: vazio. Deploy command: `npx wrangler deploy`.
+3. Deploy. Cada envio para o GitHub publica de novo sozinho.
 4. As tabelas do banco são criadas sozinhas no primeiro acesso (veja `lib/schema.js`).
 5. Assim que o site abrir, abra `/entrar/#criar` e crie a sua conta. **A primeira conta criada vira admin.**
 
@@ -51,5 +51,5 @@ Na Meta, o webhook é `https://SEU-SITE/api/whatsapp`, com o mesmo `WA_VERIFY_TO
 ## Teste local
 
 ```
-npx wrangler pages dev public
+npx wrangler dev
 ```
